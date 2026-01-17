@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertes Personnalisées</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <h1>Alertes Personnalisées</h1>
+    <form>
+        <div class="mb-3">
+            <label for="typeAlerte" class="form-label">Type d'alerte :</label>
+            <select class="form-select" id="typeAlerte" required>
+                <option value="">Sélectionnez un type d'alerte</option>
+                <option value="loyer">Rappel de paiement de loyer</option>
+                <option value="visite">Visite prévue</option>
+                <option value="entretien">Entretien programmé</option>
+                <option value="renouvellement">Renouvellement de bail</option>
+                <option value="autre">Autre</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="frequence" class="form-label">Fréquence :</label>
+            <select class="form-select" id="frequence" required>
+                <option value="">Sélectionnez la fréquence</option>
+                <option value="Quotidien">Quotidien</option>
+                <option value="Hebdomadaire">Hebdomadaire</option>
+                <option value="Mensuel">Mensuel</option>
+                <!-- Ajoutez d'autres options de fréquence ici -->
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="modeNotification" class="form-label">Mode de notification :</label>
+            <select class="form-select" id="modeNotification" required>
+                <option value="">Sélectionnez un mode de notification</option>
+                <option value="visuelle">Visuelle</option>
+                <option value="email">E-mail</option>
+                <!-- Ajoutez d'autres options de notification ici -->
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Enregistrer l'alerte</button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

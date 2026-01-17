@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres du compte</title>
+    <!-- Inclure Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lien vers votre fichier CSS personnalisé -->
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="http://localhost:63342/GestionLocataire/templates/accuille/accueil.html">Retour à la page d'accueil</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<br>
+<main class="container">
+    <!-- Options de modification du compte -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Modification des paramètres du compte</h5>
+                    <form id="updateUserForm" method="POST">
+                        <div class="form-group">
+                            <label for="nom">Nom :</label>
+                            <input type="text" class="form-control" id="nom" name="nom" placeholder="Nom de l'utilisateur">
+                        </div>
+                        <div class="form-group">
+                            <label for="prenom">Prénom :</label>
+                            <input type="text" class="form-control" id="prenom" name="prenom" placeholder="Prénom de l'utilisateur">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email :</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="email@utilisateur.com">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Modification du mot de passe</h5>
+                    <form id="updatePasswordForm" method="POST">
+                        <div class="form-group">
+                            <label for="ancienMotDePasse">Ancien mot de passe :</label>
+                            <input type="password" class="form-control" id="ancienMotDePasse" name="ancienMotDePasse" placeholder="Ancien mot de passe">
+                        </div>
+                        <div class="form-group">
+                            <label for="nouveauMotDePasse">Nouveau mot de passe :</label>
+                            <input type="password" class="form-control" id="nouveauMotDePasse" name="nouveauMotDePasse" placeholder="Nouveau mot de passe">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Modifier le mot de passe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Suppression du compte</h5>
+                    <form id="deleteAccountForm" method="POST">
+                        <p>Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.</p>
+                        <button type="submit" class="btn btn-danger">Supprimer le compte</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<br><br><br><br><br><br>
+<footer class="footer mt-auto py-3 bg-light">
+    <!-- Pied de page de votre page -->
+    <div class="container">
+        <p class="text-center">&copy; 2024 SMI(Société Le Monde Informatique). Tous droits réservés.</p>
+    </div>
+</footer>
+<!-- Inclure Bootstrap JavaScript (jQuery requis) -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<!-- Lien vers votre script JavaScript personnalisé -->
+<script src="/static/js/script.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Récupérer l'ID de l'utilisateur connecté
+        var userId = getUserIdFromCookie(); // Fonction à implémenter pour récupérer l'ID
+
+        // Modifier les attributs action des formulaires avec l'ID de l'utilisateur
+        document.getElementById('updateUserForm').action = 'http://localhost:8080/utilisateurs/' + userId + '/modifier';
+        document.getElementById('updatePasswordForm').action = 'http://localhost:8080/utilisateurs/' + userId + '/motdepasse';
+        document.getElementById('deleteAccountForm').action = 'http://localhost:8080/utilisateurs/' + userId;
+    });
+
+    // Récupérer l'ID de l'utilisateur depuis le cookie
+    function getUserIdFromCookie() {
+        const cookieName = 'userId';
+        const cookies = document.cookie.split(';');
+
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.startsWith(cookieName + '=')) {
+                return cookie.substring(cookieName.length + 1);
+            }
+        }
+
+        return null;
+    }
+
+    // Définir la variable window.userId
+    window.userId = getUserIdFromCookie();
+
+
+</script>
+</body>
+</html>

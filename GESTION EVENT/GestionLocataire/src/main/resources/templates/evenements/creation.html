@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Création d'un Nouvel Événement</title>
+    <script src="/js/script.js"></script>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+<header>
+    <!-- En-tête de votre page -->
+    <h1>Création d'un Nouvel Événement</h1>
+    <nav>
+        <!-- Menu de navigation -->
+        <ul class="menu-align-right">
+            <li>
+                <a href="http://localhost:63342/GestionLocataire/templates/evenements/liste.html">Retour à la Liste</a>
+            </li>
+            <!-- Lien pour retourner à la liste des événements -->
+        </ul>
+    </nav>
+</header>
+<main>
+    <!-- Contenu principal de votre page -->
+    <section>
+        <!-- Formulaire de création d'un nouvel événement -->
+        <form action="http://localhost:8080/evenements/creer" method="POST">
+            <!-- Champ pour la description de l'événement -->
+            <label for="description">Description :</label><br>
+            <input type="text" id="description" name="description" required><br><br>
+
+            <!-- Champ pour la date de l'événement -->
+            <label for="date">Date :</label><br>
+            <input type="datetime-local" id="date" name="date" required><br><br>
+
+            <!-- Champ pour le statut de l'événement -->
+            <label for="statut">Statut :</label><br>
+            <select id="statut" name="statut">
+                <option value="En cours">En cours</option>
+                <option value="Terminé">Terminé</option>
+                <option value="À venir">À venir</option>
+            </select><br><br>
+
+            <!-- Champ pour la fréquence de l'événement -->
+            <label for="frequence">Fréquence :</label><br>
+            <select id="frequence" name="frequence">
+                <option value="Trimestrielle">Trimestrielle</option>
+                <option value="Bimestrielle">Bimestrielle</option>
+                <option value="Mensuelle">Mensuelle</option>
+                <!-- Ajoutez d'autres options de fréquence si nécessaire -->
+            </select><br><br>
+
+            <label for="prorogeable">Prorogeable :</label><br>
+            <select id="prorogeable" name="prorogeable">
+                <option value="Oui">Oui</option>
+                <option value="Non">Non</option>
+            </select><br><br>
+
+            <!-- Champ pour l'option de l'événement -->
+            <label for="option">Option :</label><br>
+            <input type="text" id="option" name="option"><br><br>
+
+            <!-- Bouton de soumission du formulaire -->
+            <input type="submit" value="Créer l'événement" class="center-button">
+
+
+
+        </form>
+    </section>
+</main>
+<footer>
+    <!-- Pied de page de votre page -->
+    <p>&copy; 2024 SMI(Société Le Monde Informatique). Tous droits réservés.</p>
+</footer>
+</body>
+</html>

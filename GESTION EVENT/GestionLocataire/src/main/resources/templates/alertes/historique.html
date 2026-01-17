@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique des Alertes</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="/static/js/script.js"></script>
+</head>
+<body>
+<header>
+    <!-- En-tête de votre page -->
+    <h1>Historique des Alertes</h1>
+    <nav>
+        <!-- Menu de navigation -->
+        <ul>
+            <li><a href="/alertes">Retour à la Liste des Alertes</a></li>
+            <!-- Lien pour retourner à la liste des alertes -->
+        </ul>
+    </nav>
+</header>
+<main>
+    <!-- Contenu principal de votre page -->
+    <section>
+        <h2>Liste des Alertes</h2>
+        <table>
+            <!-- Tableau pour afficher la liste des alertes -->
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Description</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Boucle pour afficher chaque alerte -->
+            <tr th:each="alerte : ${alertes}">
+                <td th:text="${alerte.id}">  Alerte n° pour l'événement : </td><!-- ID de l'alerte -->
+                <td th:text="${alerte.dateAlerte}">  Date pour l'événement : </td> <!-- Date de l'alerte -->
+                <td th:text="${alerte.descriptionAlerte}">  Alerte pour l'événement : </td> <!-- Description de l'alerte -->
+            </tr>
+            <!-- Autres alertes -->
+            </tbody>
+
+        </table>
+    </section>
+</main>
+<footer>
+    <!-- Pied de page de votre page -->
+    <p>&copy; 2024 SMI(Société Le Monde Informatique). Tous droits réservés.</p>
+</footer>
+</body>
+</html>

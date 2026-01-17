@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modification d'un Événement</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+<header>
+    <!-- En-tête de votre page -->
+    <h1 class="text-center">Modification d'un Événement</h1>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <!-- Menu de navigation -->
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="http://localhost:63342/GestionLocataire/templates/evenements/liste.html">Retour à la Liste</a>
+            </li>
+            <!-- Lien pour retourner à la liste des événements -->
+        </ul>
+    </nav>
+</header>
+<main>
+    <!-- Contenu principal de votre page -->
+    <section class="container mt-4">
+        <!-- Formulaire pour la modification d'un événement -->
+        <form action="/evenements/{id}" method="POST">
+            <!-- Champ pour la méthode spoofée -->
+            <input type="hidden" name="_method" value="PUT">
+            <!-- Champ pour la description de l'événement -->
+            <div class="form-group">
+                <label for="description">Description :</label>
+                <input type="text" class="form-control" id="description" name="description" required>
+            </div>
+
+            <!-- Champ pour la date et l'heure de l'événement -->
+            <div class="form-group">
+                <label for="date">Date et Heure :</label>
+                <input type="datetime-local" class="form-control" id="date" name="date" required>
+            </div>
+
+            <!-- Champ pour le statut de l'événement -->
+            <div class="form-group">
+                <label for="statut">Statut :</label>
+                <input type="text" class="form-control" id="statut" name="statut" required>
+            </div>
+
+            <!-- Champ pour la fréquence de l'événement -->
+            <div class="form-group">
+                <label for="frequence">Fréquence :</label>
+                <select id="frequence" class="form-control" name="frequence">
+                    <option value="Trimestrielle">Trimestrielle</option>
+                    <option value="Bimestrielle">Bimestrielle</option>
+                    <option value="Mensuelle">Mensuelle</option>
+                    <!-- Ajoutez d'autres options de fréquence si nécessaire -->
+                </select>
+            </div>
+
+            <!-- Champ pour l'option de l'événement -->
+            <div class="form-group">
+                <label for="option">Option :</label>
+                <input type="text" class="form-control" id="option" name="option">
+            </div>
+
+            <!-- Champ pour la prorogation de l'événement -->
+            <div class="form-group">
+                <label for="prorogeable">Prorogeable :</label>
+                <select id="prorogeable" class="form-control" name="prorogeable">
+                    <option value="Oui">Oui</option>
+                    <option value="Non">Non</option>
+                </select>
+            </div>
+
+            <!-- Bouton de soumission du formulaire -->
+            <button type="submit" class="btn btn-primary">Modifier l'événement</button>
+        </form>
+    </section>
+</main>
+<br><br><br><br><br><br>
+<footer class="footer mt-auto py-3 bg-light">
+    <!-- Pied de page de votre page -->
+    <div class="container">
+        <p class="text-center">&copy; 2024 SMI(Société Le Monde Informatique). Tous droits réservés.</p>
+    </div>
+</footer>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

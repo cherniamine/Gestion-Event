@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page d'Accueil</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- CSS personnalisé -->
+</head>
+<body>
+<header class="container footer mt-auto py-3 bg-light">
+    <h1 class="text-center">Bienvenue sur la Page d'Accueil</h1>
+    <br>
+</header>
+
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <h2>Événements</h2>
+            <ul class="list-group">
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/evenements/liste.html">Liste des Événements</a></li>
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/evenements/details.html">Détails d'un Événement</a></li>
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/evenements/creation.html">Création d'un Événement</a></li>
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/evenements/modification.html">Modification d'un Événement</a></li>
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/evenements/suppression.html">Suppression d'un Événement</a></li>
+            </ul>
+        </div>
+        <div class="col-md-4">
+            <h2>Calendrier</h2>
+            <ul class="list-group">
+                <li class="list-group-item"><a href="/templates/calendrier/mensuel.html">Vue Mensuelle</a></li>
+                <li class="list-group-item"><a href="/templates/calendrier/jour.html">Vue Journalière</a></li>
+            </ul>
+        </div>
+        <div class="col-md-4">
+            <h2>Alertes</h2>
+            <ul class="list-group">
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/alertes/parametrage.html">Paramétrage des Alertes</a></li>
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/alertes/historique.html">Historique des Alertes</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <h2>Synchronisation</h2>
+            <ul class="list-group">
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/synchronisation/statut.html">Statut de la Synchronisation</a></li>
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/synchronisation/parametres.html">Paramètres de la Synchronisation</a></li>
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h2>Espace Utilisateur</h2>
+            <ul class="list-group">
+
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/espace_utilisateur/parametres_compte.html">Paramètres du Compte</a></li>
+                <li class="list-group-item"><a href="http://localhost:63342/GestionLocataire/templates/espace_utilisateur/deconnexion.html">Déconnexion</a></li>
+
+            </ul>
+        </div>
+    </div>
+
+<br> <br>
+<footer class="footer mt-auto py-3 bg-light">
+    <!-- Pied de page de votre page -->
+    <div class="container">
+        <p class="text-center">&copy; 2024 SMI(Société Le Monde Informatique). Tous droits réservés.</p>
+    </div>
+</footer>
+
+<!-- Bootstrap JavaScript (nécessite jQuery) -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+</body>
+</html>

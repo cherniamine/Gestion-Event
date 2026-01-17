@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendrier Mensuel</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-XXXXX" crossorigin="anonymous">
+</head>
+<body>
+<header>
+    <!-- En-tête de votre page -->
+    <h1 class="display-4">Calendrier Mensuel</h1>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <!-- Menu de navigation -->
+        <div class="container-fluid">
+            <a class="navbar-brand" href="http://localhost:8080/evenements/liste">Liste des Événements</a>
+        </div>
+    </nav>
+</header>
+<main>
+    <!-- Contenu principal de votre page -->
+    <section>
+        <!-- Div pour afficher le calendrier -->
+        <div id='calendar'></div>
+    </section>
+</main>
+<footer class="footer mt-auto py-3 bg-light">
+    <!-- Pied de page de votre page -->
+    <div class="container">
+        <p class="text-muted">&copy; 2024 SMI(Société Le Monde Informatique). Tous droits réservés.</p>
+    </div>
+</footer>
+
+<!-- FullCalendar JavaScript -->
+<script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.24.0/moment.min.js'></script>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.js'></script>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-XXXXX" crossorigin="anonymous"></script>
+
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Styles généraux */
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Styles spécifiques pour l'en-tête */
+
+header {
+    background-color: #03113f;
+    color: #fff;
+    padding: 10px 0;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 24px;
+}
+
+/* Styles spécifiques pour la navigation */
+
+nav ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+nav ul li {
+    display: inline;
+    margin-right: 10px;
+}
+
+nav ul li a {
+    color: #fff;
+    text-decoration: none;
+}
+
+/* Styles spécifiques pour le contenu principal */
+
+main {
+    padding: 20px 0;
+}
+
+/* Styles spécifiques pour le pied de page */
+
+footer {
+    background-color: #03113f;
+    color: #fff;
+    padding: 10px 0;
+    text-align: center;
+}
+
+/* Styles spécifiques pour les éléments de formulaire */
+
+form {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="datetime-local"],
+
+select {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    padding: 12px 24px;
+    border: 2px solid #4CAF50;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+button[type="submit"]:hover {
+    background-color: #45a049;
+    border-color: #45a049;
+}
+
+.align-right {
+    text-align: right;
+    background-color: #45a049;
+    border-color: #45a049;
+
+}
+.menu-align-right {
+    text-align: right;
+    font-weight: bold;
+
+}
+.center-button {
+    display: block;
+    margin: 0 auto;
+    background-color: #007bff; /* Couleur de fond */
+    color: white; /* Couleur du texte */
+    border: none; /* Pas de bordure */
+    border-radius: 5px; /* Bordure arrondie */
+    padding: 10px 20px; /* Remplissage */
+    cursor: pointer; /* Curseur de souris */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Léger ombrage */
+}
+
+.center-button:hover {
+    background-color: #0056b3; /* Couleur de fond au survol */
+}
