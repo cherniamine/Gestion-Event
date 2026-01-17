@@ -1,0 +1,6 @@
+/* Dans le fichier CSS de votre composant ou directement dans votre composant */
+.dialog-container {
+    width: 350px; /* Définissez la largeur de votre boîte de dialogue */
+    margin: auto; /* Ceci centre horizontalement votre boîte de dialogue */
+  }
+  

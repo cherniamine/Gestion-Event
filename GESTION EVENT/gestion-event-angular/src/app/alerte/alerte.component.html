@@ -1,0 +1,51 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="http://localhost:4200/accueil">Retour à la page d'accueil</a>
+                </li>
+            </ul>
+        </div>
+        <!-- En-tête de votre page -->
+        <h1 class="text-center">Alertes Personnalisées</h1>
+    </div>
+</nav>
+<br>
+<form class="container-fluid" #alertForm="ngForm" (ngSubmit)="addAlerte(alertForm)">
+    <div class="mb-3">
+        <label for="description" class="form-label">Description :</label>
+        <textarea ngModel required class="form-control" id="description" rows="3" required name="descriptionAlerte"></textarea>
+    </div>
+    <div class="mb-3">
+        <label for="dateAlerte" class="form-label">Date et heure de l'alerte :</label>
+        <input ngModel required type="datetime-local" id="dateAlerte" class="form-control" required name="dateAlerte">
+    </div>
+    <div class="mb-3">
+        <label for="typeAlerte" class="form-label">Type d'alerte :</label>
+        <select ngModel required class="form-select" id="typeAlerte" required name="typeAlerte">
+            <option value="">Sélectionnez un type d'alerte</option>
+            <option value="loyer">Rappel de paiement de loyer</option>
+            <option value="visite">Visite prévue</option>
+            <option value="entretien">Entretien programmé</option>
+            <option value="renouvellement">Renouvellement de bail</option>
+            <option value="autre">Autre</option>
+        </select>
+    </div>
+   
+    <div class="mb-3">
+        <label for="modeNotification" class="form-label">Mode de notification :</label>
+        <select ngModel required class="form-select" id="modeNotification" required name="mode">
+            <option value="">Sélectionnez un mode de notification</option>
+            <option value="visuelle">Visuelle</option>
+            <option value="email">E-mail</option>
+        </select>
+    </div>
+    <br>
+
+    <button type="submit" class="btn btn-primary mb-5">Enregistrer l'alerte</button>
+</form>
