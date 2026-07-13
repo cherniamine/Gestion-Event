@@ -1,77 +1,63 @@
+<app-shell pageTitle="Accueil" [breadcrumbs]="[{label:'Tableau de bord'},{label:'Accueil'}]">
 
-<header>
-   
-                <!-- Section pour afficher les notifications -->
-                <div class="card">
-                    <div class="card-body">
-                        <ul class="list-group">
-
-            @for (notification of notifications; track $index) {
-                <li class="list-group-item" >
-                    {{ notification }}
-                </li>
-                <!-- Si aucune notification n'est disponible -->
-                @if ("notifications.length === 0") {
-                    <li class="list-group-item" >
-                        Aucune notification disponible.
-                    </li>
-                }
-               
-            }
-          
-              
-            
+  <div class="row g-4 mb-2">
+    <div class="col-md-4">
+      <div class="ge-card h-100">
+        <div class="ge-card-header">
+          <div class="ge-card-icon"><i class="bi bi-calendar2-check"></i></div>
+          <div><h5 class="ge-card-title">Événements</h5></div>
+        </div>
+        <ul class="ge-nav-children" style="padding-left:0; list-style:none;">
+          <li><a routerLink="/list-events"><span class="dot"></span>Liste des événements</a></li>
+          <li><a routerLink="/create-event"><span class="dot"></span>Création d'un événement</a></li>
         </ul>
+      </div>
     </div>
-    <div class="card-footer d-flex justify-content-end"> <!-- Utilisez justify-content-end pour aligner à droite -->
-        <!-- Utilisation d'un bouton Bootstrap avec un badge pour afficher le nombre de notifications -->
-        <button type="button" class="btn btn-primary">
-            Notifications <span class="badge badge-light">{{ notifications.length }}</span>
-        </button>
+    <div class="col-md-4">
+      <div class="ge-card h-100">
+        <div class="ge-card-header">
+          <div class="ge-card-icon"><i class="bi bi-calendar3"></i></div>
+          <div><h5 class="ge-card-title">Calendrier</h5></div>
+        </div>
+        <ul class="ge-nav-children" style="padding-left:0; list-style:none;">
+          <li><a routerLink="/calendrier-m"><span class="dot"></span>Vue mensuelle</a></li>
+          <li><a routerLink="/calendrier-j"><span class="dot"></span>To Do liste</a></li>
+        </ul>
+      </div>
     </div>
-</div>
-
-</header>
-
-            
-  
-
-
-    <div class="row mt-4 ms-3">
-        <div class="col-md-4">
-            <h2>Événements</h2>
-            <ul class="list-group">
-                <li class="list-group-item"><a routerLink="/list-events" href="javascript:;">Liste des Événements</a></li>
-                <li class="list-group-item"><a routerLink="/create-event" href="javascript:;">Création d'un Événement</a></li>
-                
-            </ul>
+    <div class="col-md-4">
+      <div class="ge-card h-100">
+        <div class="ge-card-header">
+          <div class="ge-card-icon"><i class="bi bi-bell"></i></div>
+          <div><h5 class="ge-card-title">Alertes</h5></div>
         </div>
-        <div class="col-md-4">
-            <h2>Calendrier</h2>
-            <ul class="list-group">
-                <li class="list-group-item"><a routerLink="/calendrier-m" href="javascript:;">Vue Mensuelle</a></li>
-                <li class="list-group-item"><a routerLink="/calendrier-j" href="javascript:;">Vue Journalière</a></li>
-            </ul>
-        </div>
-        <div class="col-md-4">
-            <h2>Alertes</h2>
-            <ul class="list-group">
-                <li class="list-group-item"><a href="javascript:;" routerLink="/alerte">Alertes Personnalisées</a></li>
-                
-            </ul>
-        </div>
+        <ul class="ge-nav-children" style="padding-left:0; list-style:none;">
+          <li><a routerLink="/alerte"><span class="dot"></span>Alertes personnalisées</a></li>
+        </ul>
+      </div>
     </div>
+  </div>
 
-     <div class=" ms-3 mt-5 d-flex">
-        <div class="col-md-4   justify-content-start">
-            <h2>Espace Utilisateur</h2>
-            <ul class="list-group">
-
-                <li  class="list-group-item"><a href="javascript:;" routerLink="/profile">Paramètres du Compte</a></li>
-                <li class="list-group-item"><a href="javascript:;" (click)="redirectToConnexion()">Déconnexion</a></li>                
-
-            </ul>
+  <div class="ge-card">
+    <div class="ge-card-header-row">
+      <div style="display:flex; gap:14px; align-items:flex-start;">
+        <div class="ge-card-icon"><i class="bi bi-bell"></i></div>
+        <div>
+          <h5 class="ge-card-title">Notifications</h5>
+          <p class="ge-card-subtitle">Vos dernières notifications d'événements.</p>
         </div>
+      </div>
+      <span class="ge-badge-status muted">{{ notifications.length }} notification(s)</span>
     </div>
 
+    @for (notification of notifications; track $index) {
+      <div class="ge-todo-item">
+        <div class="ge-todo-icon"><i class="bi bi-bell"></i></div>
+        <div class="ge-todo-body"><h6 style="font-weight:600;">{{ notification }}</h6></div>
+      </div>
+    } @empty {
+      <p class="text-muted mb-0">Aucune notification disponible.</p>
+    }
+  </div>
 
+</app-shell>

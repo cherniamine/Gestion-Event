@@ -3,11 +3,12 @@ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { EventService } from '../services/event.service';
 import { CommonModule, Location } from '@angular/common';
+import { ShellComponent } from '../shell/shell.component';
 
 @Component({
   selector: 'app-modif-event',
   standalone: true,
-  imports: [ReactiveFormsModule,FormsModule,RouterLink,CommonModule],
+  imports: [ReactiveFormsModule,FormsModule,RouterLink,CommonModule,ShellComponent],
   templateUrl: './modif-event.component.html',
   styleUrl: './modif-event.component.css'
 })
@@ -44,6 +45,9 @@ redirectToConnexion() {
 isSidebarHidden: boolean = false;
 toggleSidebar() {
   this.isSidebarHidden = !this.isSidebarHidden;
+}
+cancel() {
+  this.location.back();
 }
 notifications: any[] = [];
 sendNotification(eventDetails: any) {

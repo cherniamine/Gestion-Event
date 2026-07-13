@@ -3,11 +3,12 @@ import { UtilisateurService } from '../services/utilisateur.service';
 import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { ShellComponent } from '../shell/shell.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink],
+  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink,ShellComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })

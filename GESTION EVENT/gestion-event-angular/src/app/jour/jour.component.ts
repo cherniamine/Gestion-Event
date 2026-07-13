@@ -7,12 +7,13 @@ import { DateSelectArg } from '@fullcalendar/core';
 import { EventInput } from '@fullcalendar/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { ShellComponent } from '../shell/shell.component';
 
 
 @Component({
   selector: 'app-jour',
   standalone: true,
-  imports: [CommonModule,RouterLink],
+  imports: [CommonModule,RouterLink,ShellComponent],
   templateUrl: './jour.component.html',
   styleUrl: './jour.component.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

@@ -3,12 +3,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { AlertService } from '../services/alert.service';
 import { Location } from '@angular/common';
+import { ShellComponent } from '../shell/shell.component';
 
 
 @Component({
   selector: 'app-alerte',
   standalone: true,
-  imports: [ReactiveFormsModule,FormsModule],
+  imports: [ReactiveFormsModule,FormsModule,ShellComponent],
   templateUrl: './alerte.component.html',
   styleUrl: './alerte.component.css'
 })
