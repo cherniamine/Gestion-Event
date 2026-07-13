@@ -1,0 +1,27 @@
+/* Styles pour la barre latérale */
+.sidebar {
+    width: 250px; /* Définir la largeur de la barre latérale */
+    transition: width 0.3s; /* Ajouter une transition fluide pour l'animation de la largeur */
+  }
+  .closeSidebar{
+    transform: translateX(-300px);
+  }
+  /* Styles pour le contenu principal */
+  .main {
+    width: calc(100% - 300px);
+    margin-left: 300px;
+    margin-top: 100px;
+      /* Ajouter une marge à gauche pour le contenu principal */
+    transition: margin-left 0.3s; /* Ajouter une transition pour l'animation de la marge */
+  }
+  
+  /* Styles pour le contenu principal lorsque la barre latérale est fermée */
+  .main.expanded {
+    width: 100%;
+    margin-left: 0px;
+    /* Déplacer le contenu principal vers la gauche lorsque la barre latérale est fermée */
+  }
+  
+    
+
+    

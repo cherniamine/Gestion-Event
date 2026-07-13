@@ -1,0 +1,4471 @@
+From dd672e0166d87b9d4936548fbb07570d60ed90cb Mon Sep 17 00:00:00 2001
+From: Cherni Mohamed Amine <149967766+cherniamine@users.noreply.github.com>
+Date: Mon, 13 Jul 2026 23:18:30 +0000
+Subject: [PATCH] =?UTF-8?q?Mise=20=C3=A0=20jour=20du=20design=20du=20front?=
+ =?UTF-8?q?end?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Harmonisation de l'interface Angular pour un rendu cohérent sur
+l'ensemble des pages (connexion, inscription, accueil, calendrier,
+liste des événements, création/modification d'événement, profil,
+to-do liste et alertes).
+
+- Introduction d'un système de design partagé (styles.css) : palette
+  bleue, cartes, boutons, formulaires, badges de statut et tableaux
+  cohérents sur toute l'application.
+- Ajout d'un composant ShellComponent réutilisable regroupant l'en-tête,
+  la barre de recherche, les notifications, la barre latérale et le
+  pied de page, afin d'éliminer la duplication de markup et de garantir
+  une navigation identique partout.
+- Refonte des pages de connexion et d'inscription avec une mise en page
+  centrée type carte.
+- Habillage des formulaires (création/modification d'événement, alertes,
+  profil) avec icônes, libellés et disposition en grille.
+- Restylage du calendrier mensuel (FullCalendar) et de la to-do liste
+  journalière avec des cartes d'événements et badges de statut.
+- Ajout de la police Inter et nettoyage des fichiers résiduels.
+---
+ .../src/app/accueil/accueil.component.html    |  124 +-
+ .../app/accueil/accueil.component.html.bak    |   77 -
+ .../src/app/accueil/accueil.component.ts      |    5 +-
+ .../src/app/alerte/alerte.component.html      |  107 +-
+ .../src/app/alerte/alerte.component.ts        |    3 +-
+ .../app/calendrier/calendrier.component.html  |  135 +-
+ .../app/calendrier/calendrier.component.ts    |   62 +-
+ .../confirmation-dialog.component.html        |   13 +-
+ .../app/connexion/connexion.component.html    |  107 +-
+ .../src/app/connexion/connexion.component.ts  |    4 +-
+ .../create-event/create-event.component.html  |  255 +--
+ .../create-event/create-event.component.ts    |    7 +-
+ .../inscription/inscription.component.html    |  140 +-
+ .../app/inscription/inscription.component.ts  |    4 +-
+ .../src/app/jour/jour.component.html          |  172 +-
+ .../src/app/jour/jour.component.ts            |    3 +-
+ .../list-events/list-events.component.html    |  246 +--
+ .../app/list-events/list-events.component.ts  |    3 +-
+ .../modif-event/modif-event.component.html    |  262 +--
+ .../app/modif-event/modif-event.component.ts  |    6 +-
+ .../src/app/profile/profile.component.html    |  273 +--
+ .../src/app/profile/profile.component.ts      |    3 +-
+ .../src/app/shell/shell.component.css         |    0
+ .../src/app/shell/shell.component.html        |   93 +
+ .../src/app/shell/shell.component.ts          |   45 +
+ .../gestion-event-angular/src/index.html      |    3 +-
+ .../gestion-event-angular/src/styles.css      | 1906 ++++++-----------
+ 27 files changed, 1458 insertions(+), 2600 deletions(-)
+ delete mode 100644 GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html.bak
+ create mode 100644 GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.css
+ create mode 100644 GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.html
+ create mode 100644 GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.ts
+
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html b/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html
+index 7288852..3a36311 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html	
+@@ -1,77 +1,63 @@
+-
+-<header>
+-   
+-                <!-- Section pour afficher les notifications -->
+-                <div class="card">
+-                    <div class="card-body">
+-                        <ul class="list-group">
+-
+-            @for (notification of notifications; track $index) {
+-                <li class="list-group-item" >
+-                    {{ notification }}
+-                </li>
+-                <!-- Si aucune notification n'est disponible -->
+-                @if ("notifications.length === 0") {
+-                    <li class="list-group-item" >
+-                        Aucune notification disponible.
+-                    </li>
+-                }
+-               
+-            }
+-          
+-              
+-            
++<app-shell pageTitle="Accueil" [breadcrumbs]="[{label:'Tableau de bord'},{label:'Accueil'}]">
++
++  <div class="row g-4 mb-2">
++    <div class="col-md-4">
++      <div class="ge-card h-100">
++        <div class="ge-card-header">
++          <div class="ge-card-icon"><i class="bi bi-calendar2-check"></i></div>
++          <div><h5 class="ge-card-title">Événements</h5></div>
++        </div>
++        <ul class="ge-nav-children" style="padding-left:0; list-style:none;">
++          <li><a routerLink="/list-events"><span class="dot"></span>Liste des événements</a></li>
++          <li><a routerLink="/create-event"><span class="dot"></span>Création d'un événement</a></li>
+         </ul>
++      </div>
+     </div>
+-    <div class="card-footer d-flex justify-content-end"> <!-- Utilisez justify-content-end pour aligner à droite -->
+-        <!-- Utilisation d'un bouton Bootstrap avec un badge pour afficher le nombre de notifications -->
+-        <button type="button" class="btn btn-primary">
+-            Notifications <span class="badge badge-light">{{ notifications.length }}</span>
+-        </button>
+-    </div>
+-</div>
+-
+-</header>
+-
+-            
+-  
+-
+-
+-    <div class="row mt-4 ms-3">
+-        <div class="col-md-4">
+-            <h2>Événements</h2>
+-            <ul class="list-group">
+-                <li class="list-group-item"><a routerLink="/list-events" href="javascript:;">Liste des Événements</a></li>
+-                <li class="list-group-item"><a routerLink="/create-event" href="javascript:;">Création d'un Événement</a></li>
+-                
+-            </ul>
++    <div class="col-md-4">
++      <div class="ge-card h-100">
++        <div class="ge-card-header">
++          <div class="ge-card-icon"><i class="bi bi-calendar3"></i></div>
++          <div><h5 class="ge-card-title">Calendrier</h5></div>
+         </div>
+-        <div class="col-md-4">
+-            <h2>Calendrier</h2>
+-            <ul class="list-group">
+-                <li class="list-group-item"><a routerLink="/calendrier-m" href="javascript:;">Vue Mensuelle</a></li>
+-                <li class="list-group-item"><a routerLink="/calendrier-j" href="javascript:;">Vue Journalière</a></li>
+-            </ul>
+-        </div>
+-        <div class="col-md-4">
+-            <h2>Alertes</h2>
+-            <ul class="list-group">
+-                <li class="list-group-item"><a href="javascript:;" routerLink="/alerte">Alertes Personnalisées</a></li>
+-                
+-            </ul>
++        <ul class="ge-nav-children" style="padding-left:0; list-style:none;">
++          <li><a routerLink="/calendrier-m"><span class="dot"></span>Vue mensuelle</a></li>
++          <li><a routerLink="/calendrier-j"><span class="dot"></span>To Do liste</a></li>
++        </ul>
++      </div>
++    </div>
++    <div class="col-md-4">
++      <div class="ge-card h-100">
++        <div class="ge-card-header">
++          <div class="ge-card-icon"><i class="bi bi-bell"></i></div>
++          <div><h5 class="ge-card-title">Alertes</h5></div>
+         </div>
++        <ul class="ge-nav-children" style="padding-left:0; list-style:none;">
++          <li><a routerLink="/alerte"><span class="dot"></span>Alertes personnalisées</a></li>
++        </ul>
++      </div>
+     </div>
+-
+-     <div class=" ms-3 mt-5 d-flex">
+-        <div class="col-md-4   justify-content-start">
+-            <h2>Espace Utilisateur</h2>
+-            <ul class="list-group">
+-
+-                <li  class="list-group-item"><a href="javascript:;" routerLink="/profile">Paramètres du Compte</a></li>
+-                <li class="list-group-item"><a href="javascript:;" (click)="redirectToConnexion()">Déconnexion</a></li>                
+-
+-            </ul>
++  </div>
++
++  <div class="ge-card">
++    <div class="ge-card-header-row">
++      <div style="display:flex; gap:14px; align-items:flex-start;">
++        <div class="ge-card-icon"><i class="bi bi-bell"></i></div>
++        <div>
++          <h5 class="ge-card-title">Notifications</h5>
++          <p class="ge-card-subtitle">Vos dernières notifications d'événements.</p>
+         </div>
++      </div>
++      <span class="ge-badge-status muted">{{ notifications.length }} notification(s)</span>
+     </div>
+ 
+-
++    @for (notification of notifications; track $index) {
++      <div class="ge-todo-item">
++        <div class="ge-todo-icon"><i class="bi bi-bell"></i></div>
++        <div class="ge-todo-body"><h6 style="font-weight:600;">{{ notification }}</h6></div>
++      </div>
++    } @empty {
++      <p class="text-muted mb-0">Aucune notification disponible.</p>
++    }
++  </div>
++
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html.bak b/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html.bak
+deleted file mode 100644
+index 7288852..0000000
+--- a/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.html.bak	
++++ /dev/null
+@@ -1,77 +0,0 @@
+-
+-<header>
+-   
+-                <!-- Section pour afficher les notifications -->
+-                <div class="card">
+-                    <div class="card-body">
+-                        <ul class="list-group">
+-
+-            @for (notification of notifications; track $index) {
+-                <li class="list-group-item" >
+-                    {{ notification }}
+-                </li>
+-                <!-- Si aucune notification n'est disponible -->
+-                @if ("notifications.length === 0") {
+-                    <li class="list-group-item" >
+-                        Aucune notification disponible.
+-                    </li>
+-                }
+-               
+-            }
+-          
+-              
+-            
+-        </ul>
+-    </div>
+-    <div class="card-footer d-flex justify-content-end"> <!-- Utilisez justify-content-end pour aligner à droite -->
+-        <!-- Utilisation d'un bouton Bootstrap avec un badge pour afficher le nombre de notifications -->
+-        <button type="button" class="btn btn-primary">
+-            Notifications <span class="badge badge-light">{{ notifications.length }}</span>
+-        </button>
+-    </div>
+-</div>
+-
+-</header>
+-
+-            
+-  
+-
+-
+-    <div class="row mt-4 ms-3">
+-        <div class="col-md-4">
+-            <h2>Événements</h2>
+-            <ul class="list-group">
+-                <li class="list-group-item"><a routerLink="/list-events" href="javascript:;">Liste des Événements</a></li>
+-                <li class="list-group-item"><a routerLink="/create-event" href="javascript:;">Création d'un Événement</a></li>
+-                
+-            </ul>
+-        </div>
+-        <div class="col-md-4">
+-            <h2>Calendrier</h2>
+-            <ul class="list-group">
+-                <li class="list-group-item"><a routerLink="/calendrier-m" href="javascript:;">Vue Mensuelle</a></li>
+-                <li class="list-group-item"><a routerLink="/calendrier-j" href="javascript:;">Vue Journalière</a></li>
+-            </ul>
+-        </div>
+-        <div class="col-md-4">
+-            <h2>Alertes</h2>
+-            <ul class="list-group">
+-                <li class="list-group-item"><a href="javascript:;" routerLink="/alerte">Alertes Personnalisées</a></li>
+-                
+-            </ul>
+-        </div>
+-    </div>
+-
+-     <div class=" ms-3 mt-5 d-flex">
+-        <div class="col-md-4   justify-content-start">
+-            <h2>Espace Utilisateur</h2>
+-            <ul class="list-group">
+-
+-                <li  class="list-group-item"><a href="javascript:;" routerLink="/profile">Paramètres du Compte</a></li>
+-                <li class="list-group-item"><a href="javascript:;" (click)="redirectToConnexion()">Déconnexion</a></li>                
+-
+-            </ul>
+-        </div>
+-    </div>
+-
+-
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.ts b/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.ts
+index 2f9c296..b461fa0 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/accueil/accueil.component.ts	
+@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
+ import { AlertService } from '../services/alert.service';
+ import { Location } from '@angular/common';
+ import { Subscription } from 'rxjs';
+-import { NotificationService } from '../services/notification.service'; 
++import { NotificationService } from '../services/notification.service';
++import { ShellComponent } from '../shell/shell.component';
+ @Component({
+   selector: 'app-accueil',
+   standalone: true,
+-  imports: [RouterLink],
++  imports: [RouterLink,ShellComponent],
+   templateUrl: './accueil.component.html',
+   styleUrl: './accueil.component.css'
+ })
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.html b/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.html
+index b126bad..943744e 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.html	
+@@ -1,51 +1,62 @@
+-<nav class="navbar navbar-expand-lg navbar-light bg-light">
+-    <div class="container-fluid">
++<app-shell pageTitle="Alertes personnalisées" [breadcrumbs]="[{label:'Utilisateur'},{label:'Alertes personnalisées'}]">
+ 
+-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+-            <span class="navbar-toggler-icon"></span>
+-        </button>
+-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+-                <li class="nav-item">
+-                    <a class="nav-link" href="http://localhost:4200/accueil">Retour à la page d'accueil</a>
+-                </li>
+-            </ul>
+-        </div>
+-        <!-- En-tête de votre page -->
+-        <h1 class="text-center">Alertes Personnalisées</h1>
+-    </div>
+-</nav>
+-<br>
+-<form class="container-fluid" #alertForm="ngForm" (ngSubmit)="addAlerte(alertForm)">
+-    <div class="mb-3">
+-        <label for="description" class="form-label">Description :</label>
+-        <textarea ngModel required class="form-control" id="description" rows="3" required name="descriptionAlerte"></textarea>
+-    </div>
+-    <div class="mb-3">
+-        <label for="dateAlerte" class="form-label">Date et heure de l'alerte :</label>
+-        <input ngModel required type="datetime-local" id="dateAlerte" class="form-control" required name="dateAlerte">
+-    </div>
+-    <div class="mb-3">
+-        <label for="typeAlerte" class="form-label">Type d'alerte :</label>
+-        <select ngModel required class="form-select" id="typeAlerte" required name="typeAlerte">
+-            <option value="">Sélectionnez un type d'alerte</option>
+-            <option value="loyer">Rappel de paiement de loyer</option>
+-            <option value="visite">Visite prévue</option>
+-            <option value="entretien">Entretien programmé</option>
+-            <option value="renouvellement">Renouvellement de bail</option>
+-            <option value="autre">Autre</option>
+-        </select>
++  <div class="ge-card" style="max-width: 720px;">
++    <div class="ge-card-header">
++      <div class="ge-card-icon"><i class="bi bi-bell"></i></div>
++      <div>
++        <h5 class="ge-card-title">Créer une alerte</h5>
++        <p class="ge-card-subtitle">Configurez une notification pour ne rien manquer.</p>
++      </div>
+     </div>
+-   
+-    <div class="mb-3">
+-        <label for="modeNotification" class="form-label">Mode de notification :</label>
+-        <select ngModel required class="form-select" id="modeNotification" required name="mode">
+-            <option value="">Sélectionnez un mode de notification</option>
+-            <option value="visuelle">Visuelle</option>
+-            <option value="email">E-mail</option>
+-        </select>
+-    </div>
+-    <br>
+ 
+-    <button type="submit" class="btn btn-primary mb-5">Enregistrer l'alerte</button>
+-</form>
++    <form #alertForm="ngForm" (ngSubmit)="addAlerte(alertForm)">
++      <div class="mb-3">
++        <label for="description" class="ge-label">Description</label>
++        <textarea ngModel required class="ge-form-control" id="description" rows="3" name="descriptionAlerte" placeholder="Décrivez cette alerte"></textarea>
++      </div>
++
++      <div class="mb-3">
++        <label for="dateAlerte" class="ge-label">Date et heure de l'alerte</label>
++        <div class="ge-input-group">
++          <i class="bi bi-calendar-event ge-input-icon"></i>
++          <input ngModel required type="datetime-local" id="dateAlerte" class="ge-form-control" name="dateAlerte">
++        </div>
++      </div>
++
++      <div class="ge-form-row">
++        <div class="ge-form-col">
++          <label for="typeAlerte" class="ge-label">Type d'alerte</label>
++          <div class="ge-input-group">
++            <i class="bi bi-tag ge-input-icon"></i>
++            <select ngModel required class="ge-form-control" id="typeAlerte" name="typeAlerte">
++              <option value="" disabled selected>Sélectionnez un type d'alerte</option>
++              <option value="loyer">Rappel de paiement de loyer</option>
++              <option value="visite">Visite prévue</option>
++              <option value="entretien">Entretien programmé</option>
++              <option value="renouvellement">Renouvellement de bail</option>
++              <option value="autre">Autre</option>
++            </select>
++          </div>
++        </div>
++        <div class="ge-form-col">
++          <label for="modeNotification" class="ge-label">Mode de notification</label>
++          <div class="ge-input-group">
++            <i class="bi bi-send ge-input-icon"></i>
++            <select ngModel required class="ge-form-control" id="modeNotification" name="mode">
++              <option value="" disabled selected>Sélectionnez un mode</option>
++              <option value="visuelle">Visuelle</option>
++              <option value="email">E-mail</option>
++            </select>
++          </div>
++        </div>
++      </div>
++
++      <button type="submit" class="ge-btn ge-btn-primary">
++        <i class="bi bi-bell"></i> Enregistrer l'alerte
++      </button>
++    </form>
++  </div>
++
++  <div id="toast-container" class="position-fixed bottom-0 end-0 p-3"></div>
++
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.ts b/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.ts
+index 7db3b2e..44a6d68 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/alerte/alerte.component.ts	
+@@ -3,12 +3,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
+ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+ import { AlertService } from '../services/alert.service';
+ import { Location } from '@angular/common';
++import { ShellComponent } from '../shell/shell.component';
+ 
+ 
+ @Component({
+   selector: 'app-alerte',
+   standalone: true,
+-  imports: [ReactiveFormsModule,FormsModule],
++  imports: [ReactiveFormsModule,FormsModule,ShellComponent],
+   templateUrl: './alerte.component.html',
+   styleUrl: './alerte.component.css'
+ })
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.html b/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.html
+index f9b18bf..9f6137e 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.html	
+@@ -1,132 +1,7 @@
+-<header id="header" class="header fixed-top d-flex align-items-center">
+-    <!-- Logo -->
+-    <div class="d-flex align-items-center justify-content-between">
+-        <a class="logo d-flex align-items-center">
+-            <img src="assets\png\gest.png">
+-            <span class="d-none d-lg-block">Gestion Event</span>
+-        </a>
+-        <i class="bi bi-list toggle-sidebar-btn" (click)="toggleSidebar()"></i>
+-    </div><!-- End Logo -->
+-    <!-- Search Bar -->
+-    <div class="search-bar">
+-        <form class="search-form d-flex align-items-center" method="POST" action="">
+-            <input type="text" name="query" placeholder="Search" title="Enter search keyword">
+-            <button type="submit" title="Search"><i class="bi bi-search"></i></button>
+-        </form>
+-    </div><!-- End Search Bar -->
+-    <!-- Navigation Icons -->
+-  <nav class="header-nav ms-auto">
+-    <ul class="d-flex align-items-center">
+-        <!-- Search Bar Toggle Icon -->
+-        <li class="nav-item d-block d-lg-none">
+-            <a class="nav-link nav-icon search-bar-toggle" href="#">
+-                <i class="bi bi-search"></i>
+-            </a>
+-        </li><!-- End Search Icon-->
+-        <!-- Notification Icon Dropdown -->
+-<nav class="nav-item dropdown">
+-  <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+-      <i class="bi bi-bell"></i>
+-      <span class="badge bg-primary badge-number">{{ notifications.length }}</span> <!-- Nombre de notifications -->
+-  </a><!-- End Notification Icon -->
+-  <!-- Notification Dropdown Menu -->
+-  <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
+-      
+-      @for (notification of notifications; track $index) {
+-          <li >
+-              <a class="dropdown-item notification-item" >
+-                  <div class="notification-content">
+-                      <!--span class="notification-text">{{ notification }}</span-->
+-                      <span class="notification-text"> {{notification}} </span>
+-                  </div>
+-              </a>
+-          </li>
+-      }
+- 
+-  </ul><!-- End Notification Dropdown Menu -->
+-</nav><!-- End Notification Nav -->
+-        <!-- Sign Out -->
+-        <li class="nav-item">
+-            <a class="nav-link" href="javascript:;" (click)="redirectToConnexion()">
+-                <i class="bi bi-box-arrow-right"></i>
+-                <span> Deconnexion  <br></span>
+-            </a>
+-        </li><!-- End Sign Out -->
+-    </ul><!-- End Profile Dropdown Items -->
+-  </nav><!-- End Navigation Icons -->
+-  
+-  </header><!-- End Header -->
+-  
+-  <!-- Sidebar -->
+-  <aside id="sidebar" class="sidebar" *ngIf="!isSidebarHidden">
+-    <ul class="sidebar-nav" id="sidebar-nav">
+-      <li class="nav-item">
+-        <a class="nav-link " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="/">
+-          <i class="bi bi-layout-text-window-reverse"></i><span>Calendrier</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="tables-nav" class="nav-content collapse show" data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a class="active" routerLink="/calendrier-m" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Vue Mensuelle</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a  routerLink="/calendrier-j" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>To Do liste</span>
+-            </a>
+-          </li>
+-        </ul>
+-      </li><!-- End Tables Nav -->
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+-          <i class="bi bi-journal-text"></i><span>Événements</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/list-events" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Liste des Événements</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a routerLink="/create-event" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Création d'un Événement</span>
+-            </a>
+-          </li>
+-        </ul><!-- End Forms Nav -->
+-      </li><!-- End Sidebar Nav -->
+-      <li class="nav-heading">Utilisateur</li>
+-  
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" href="javascript:;" routerLink="/profile">
+-          <i class="bi bi-person"></i>
+-          <span>Profile</span>
+-        </a>
+-      </li><!-- End Profile Page Nav -->
+-    </ul>
+-  </aside><!-- End Sidebar -->
+-  
+-  
+-  
+-  <body>
+-    <!-- ======= Main Content ======= -->
+-    <div  class="main"   [class]="isSidebarHidden?'expanded':''">
+-        <!-- Page Title -->
+-        <div class="pagetitle">
+-            <h1>Calendrier</h1>
+-            <nav>
+-              <ol class="breadcrumb">
+-                
+-                <li class="breadcrumb-item">Calendrier</li>
+-                <li class="breadcrumb-item active">Vue Mensuelle</li>
+-              </ol>
+-            </nav>
+-          </div><!-- End Page Title -->
++<app-shell pageTitle="Calendrier" [breadcrumbs]="[{label:'Événements'},{label:'Vue mensuelle'}]">
+ 
+-<full-calendar [options]="calendarOptions"></full-calendar>
+-<!-- monthly-calendar.component.html -->
++  <div class="ge-card" style="padding: 20px 22px;">
++    <full-calendar [options]="calendarOptions"></full-calendar>
++  </div>
+ 
+-<footer id="footer" class="footer">
+-    <div class="copyright">
+-        &copy; Copyright <strong><span>SMI(Société Le Monde Informatique)</span></strong>. Tous droits réservés
+-    </div>
+-</footer>
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.ts b/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.ts
+index 0ab2757..b55adf5 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/calendrier/calendrier.component.ts	
+@@ -3,15 +3,17 @@ import { EventService } from '../services/event.service';
+ import { CalendarOptions } from '@fullcalendar/core';
+ import { FullCalendarModule } from '@fullcalendar/angular';
+ import dayGridPlugin from '@fullcalendar/daygrid';
++import frLocale from '@fullcalendar/core/locales/fr';
+ import { Router, RouterLink } from '@angular/router';
+ import { CommonModule } from '@angular/common';
++import { ShellComponent } from '../shell/shell.component';
+ 
+ 
+ 
+ 
+ @Component({
+   standalone:true,
+-  imports: [FullCalendarModule,CommonModule,RouterLink],
++  imports: [FullCalendarModule,CommonModule,RouterLink,ShellComponent],
+   selector: 'app-calendrier',
+   templateUrl: './calendrier.component.html',
+   styleUrls: ['./calendrier.component.css']
+@@ -31,6 +33,8 @@ export class CalendrierComponent implements OnInit {
+   calendarOptions: CalendarOptions = {
+     plugins: [dayGridPlugin],
+     initialView: 'dayGridMonth',
++    locale: frLocale,
++    height: 'auto',
+     events: [
+         /*
+        {
+@@ -48,44 +52,40 @@ export class CalendrierComponent implements OnInit {
+     eventContent: (arg, createElement) => {
+       const container = document.createElement('div');
+       const event = arg.event;
+-    
+-      container.classList.add('container', 'p-1', 'my-3', 'border');
+-    
+-      const eventTitle = document.createElement('p');
++      const isDone = event.title.indexOf('Terminé') !== -1;
++
++      const rawTitle = event.title.split(' - ')[0];
+       const eventStartDate = event.start ?? new Date();
+-      const eventTimeString = eventStartDate.toLocaleTimeString();
+-    
+-      eventTitle.textContent = `${event.title} - ${eventTimeString}`;
+-    
+-      if (event.title.indexOf("Terminé") === -1) {
++      const eventTimeString = eventStartDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
++
++      container.classList.add('ge-event-card');
++
++      const title = document.createElement('div');
++      title.classList.add('ge-event-title');
++      title.textContent = rawTitle;
++      container.appendChild(title);
++
++      const time = document.createElement('div');
++      time.classList.add('ge-event-time');
++      time.innerHTML = `<i class="bi bi-clock"></i> ${eventTimeString}`;
++      container.appendChild(time);
++
++      const badge = document.createElement('span');
++      badge.classList.add('ge-badge-status', isDone ? 'success' : 'warning');
++      badge.textContent = isDone ? 'Terminé' : 'En cours';
++      container.appendChild(badge);
++
++      if (!isDone) {
+         const button = document.createElement('button');
+         button.textContent = 'Terminé';
+-        button.classList.add('btn', 'btn-success');
+-    
+-        button.style.padding = '5px 10px';
+-        button.style.fontSize = '12px';
+-        button.style.height = 'auto';
+-        button.style.lineHeight = '1';
+-    
++        button.type = 'button';
+         button.addEventListener('click', () => {
+           this.markEventAsDone(Number(event.id), event.extendedProps);
+         });
+-        
+-        
+-      
+-        
+-        container.appendChild(eventTitle);
++        container.appendChild(document.createElement('br'));
+         container.appendChild(button);
+-      } else {
+-        container.appendChild(eventTitle);
+       }
+-    
+-      if (event.title.indexOf("En cours") !== -1) {
+-        container.style.backgroundColor = '#fffacd';
+-      } else if (event.title.indexOf("Terminé") !== -1) {
+-        container.style.backgroundColor = '#d3ffd3';
+-      }
+-    
++
+       return { domNodes: [container] };
+     },
+     
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/confirmation-dialog/confirmation-dialog.component.html b/GESTION EVENT/gestion-event-angular/src/app/confirmation-dialog/confirmation-dialog.component.html
+index 92d6076..96623df 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/confirmation-dialog/confirmation-dialog.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/confirmation-dialog/confirmation-dialog.component.html	
+@@ -1,8 +1,9 @@
+ 
+-<h2 mat-dialog-title>Confirmation</h2>
+-<mat-dialog-content>{{ data }}</mat-dialog-content>
+-<mat-dialog-actions align="end">
+-  <button mat-button mat-dialog-close class="btn btn-warning">Annuler</button>
+-  &nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<!-- Ajoute un espace -->
+-  <button mat-button [mat-dialog-close]="true" class="btn btn-danger">Confirmer</button>
++<h2 mat-dialog-title style="font-weight:700; color: var(--ge-navy);">
++  <i class="bi bi-exclamation-triangle" style="color: var(--ge-danger); margin-right:8px;"></i>Confirmation
++</h2>
++<mat-dialog-content style="color: var(--ge-text);">{{ data }}</mat-dialog-content>
++<mat-dialog-actions align="end" style="gap:10px;">
++  <button mat-button mat-dialog-close class="ge-btn ge-btn-outline">Annuler</button>
++  <button mat-button [mat-dialog-close]="true" class="ge-btn ge-btn-danger">Confirmer</button>
+ </mat-dialog-actions>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.html b/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.html
+index 2f69d63..7a9aa5f 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.html	
+@@ -1,57 +1,60 @@
+-<main>
+-    <div class="container">
+-      <section class="section register min-vh-100 d-flex flex-column align-items-center justify-content-center py-4">
+-        <div class="container">
+-          <div class="row justify-content-center">
+-            <div class="col-lg-4 col-md-6 d-flex flex-column align-items-center justify-content-center">
+-              <div class="d-flex justify-content-center py-4">
+-                <a href="index.html" class="logo d-flex align-items-center w-auto">
+-                  <img src="assets\png\gest.png" alt="">
+-                  <span class="d-none d-lg-block">Gestion Event</span>
+-                </a>
+-              </div><!-- End Logo -->
+-              <div class="card mb-3">
+-                <div class="card-body">
+-                  <div class="pt-4 pb-2">
+-                    <h5 class="card-title text-center pb-0 fs-4">Connectez-vous à votre compte</h5>
+-                    <p class="text-center small">Entrez votre email et mot de passe <br>pour vous connecter !</p>
+-    <!-- Formulaire de connexion -->
+-    <form #form="ngForm" class="row g-3 needs-validation" (ngSubmit)="getConnexion(form)">
+-        <div class="col-12">
+-            <label for="email" class="form-label">Email :</label>
+-            <input ngModel type="email" class="form-control" id="email" name="email" required>
+-            <div class="invalid-feedback">
+-                Veuillez saisir une adresse e-mail valide.
+-            </div>
++<div class="ge-auth-page">
++  <div class="ge-auth-blob b1"></div>
++  <div class="ge-auth-blob b2"></div>
++
++  <div class="ge-auth-card">
++    <div class="ge-auth-logo">
++      <i class="bi bi-calendar2-check-fill" style="color: var(--ge-navy);"></i>
++      Gestion <span class="accent">Event</span>
++    </div>
++
++    <div class="ge-auth-icon-circle">
++      <i class="bi bi-calendar2-check"></i>
++    </div>
++    <h1 class="ge-auth-title">Bienvenue !</h1>
++    <p class="ge-auth-subtitle">Connectez-vous à votre compte pour continuer<br>à gérer vos événements.</p>
++
++    <form #form="ngForm" class="needs-validation" (ngSubmit)="getConnexion(form)" novalidate>
++      <div class="mb-3">
++        <label for="email" class="ge-label">Email</label>
++        <div class="ge-input-group">
++          <i class="bi bi-envelope ge-input-icon"></i>
++          <input ngModel type="email" class="ge-form-control" id="email" name="email" placeholder="Entrez votre email" required>
+         </div>
+-        
+-        <div class="col-12">
+-            <label for="motDePasse" class="form-label">Mot de passe :</label>
+-            <input ngModel type="password" class="form-control" id="motDePasse" name="mdp" required>
+-            <div class="invalid-feedback">
+-                Veuillez saisir un mot de passe valide.
+-            </div>
++      </div>
++
++      <div class="mb-2">
++        <label for="motDePasse" class="ge-label">Mot de passe</label>
++        <div class="ge-input-group">
++          <i class="bi bi-lock ge-input-icon"></i>
++          <input #pwdInput ngModel [type]="showPwd ? 'text' : 'password'" class="ge-form-control" id="motDePasse" name="mdp" placeholder="Entrez votre mot de passe" required>
++          <i class="bi ge-toggle-visibility" [ngClass]="showPwd ? 'bi-eye-slash' : 'bi-eye'" (click)="showPwd = !showPwd"></i>
+         </div>
+-    
+-        @if (error) {
+-            <div class="alert text-danger text-center" role="alert">
+-                Email ou Mot De Passe Invalide !
+-              </div>
+-        }
+-        <div class="col-12">
+-            <button class="btn btn-primary w-100" type="submit">Se Connecter</button>
+-          </div>
+-          <div class="col-12">
+-          <p  class="small mb-0">
+-            Vous n'avez pas de compte ?<a  routerLink="/inscription" href="javascript:;" > Pour créer votre compte, cliquez ici</a></p>
++      </div>
++
++      <div class="ge-checkbox-row mb-3 mt-3">
++        <div class="form-check">
++          <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" ngModel>
++          <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
+         </div>
++        <a href="javascript:;">Mot de passe oublié ?</a>
++      </div>
++
++      @if (error) {
++        <div class="ge-badge-status danger mb-3" style="display:flex; width:100%; justify-content:center; padding:10px;">
++          Email ou mot de passe invalide !
++        </div>
++      }
++
++      <button class="ge-btn ge-btn-primary ge-btn-block" type="submit">
++        <i class="bi bi-box-arrow-in-right"></i> Se Connecter
++      </button>
++
++      <div class="ge-divider">ou</div>
++
++      <p class="text-center small mb-0">
++        Vous n'avez pas de compte ? <a routerLink="/inscription">Créer votre compte</a>
++      </p>
+     </form>
++  </div>
+ </div>
+-</div>
+-</div>
+-</div>
+-</div>
+-</div>
+-</section>
+-</div>
+-</main>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.ts b/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.ts
+index 3ff86c2..a10fd8a 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/connexion/connexion.component.ts	
+@@ -2,17 +2,19 @@ import { Component, OnInit } from '@angular/core';
+ import { ConnexionService } from '../services/connexion.service';
+ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+ import { Router, RouterLink } from '@angular/router';
++import { NgClass } from '@angular/common';
+ 
+ @Component({
+   selector: 'app-connexion',
+   standalone: true,
+-  imports: [ReactiveFormsModule,FormsModule,RouterLink],
++  imports: [ReactiveFormsModule,FormsModule,RouterLink,NgClass],
+   templateUrl: './connexion.component.html',
+   styleUrl: './connexion.component.css'
+ })
+ export class ConnexionComponent implements OnInit{
+ 
+ error:Boolean = false;
++showPwd:Boolean = false;
+ 
+ constructor(private connexionService:ConnexionService,
+            private router:Router){}
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.html b/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.html
+index 01b22a7..5a3bfb3 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.html	
+@@ -1,193 +1,82 @@
+-<header id="header" class="header fixed-top d-flex align-items-center">
+-    <!-- Logo -->
+-    <div class="d-flex align-items-center justify-content-between">
+-        <a class="logo d-flex align-items-center">
+-            <img src="assets\png\gest.png">
+-            <span class="d-none d-lg-block">Gestion Event</span>
+-        </a>
+-        <i class="bi bi-list toggle-sidebar-btn" (click)="toggleSidebar()"></i>
+-    </div><!-- End Logo -->
+-    <!-- Search Bar -->
+-    <div class="search-bar">
+-        <form class="search-form d-flex align-items-center" method="POST" action="">
+-            <input type="text" name="query" placeholder="Search" title="Enter search keyword">
+-            <button type="submit" title="Search"><i class="bi bi-search"></i></button>
+-        </form>
+-    </div><!-- End Search Bar -->
+-    <!-- Navigation Icons -->
+-  <nav class="header-nav ms-auto">
+-    <ul class="d-flex align-items-center">
+-        <!-- Search Bar Toggle Icon -->
+-        <li class="nav-item d-block d-lg-none">
+-            <a class="nav-link nav-icon search-bar-toggle" href="#">
+-                <i class="bi bi-search"></i>
+-            </a>
+-        </li><!-- End Search Icon-->
+-<!-- Notification Icon Dropdown -->
+-<nav class="nav-item dropdown">
+-    <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+-        <i class="bi bi-bell"></i>
+-        <span class="badge bg-primary badge-number">{{ notifications.length }}</span> <!-- Nombre de notifications -->
+-    </a><!-- End Notification Icon -->
+-    <!-- Notification Dropdown Menu -->
+-    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
+-        
+-        @for (notification of notifications; track $index) {
+-            <li >
+-                <a class="dropdown-item notification-item" >
+-                    <div class="notification-content">
+-                        <!--span class="notification-text">{{ notification }}</span-->
+-                        <span class="notification-text"> {{notification}} </span>
+-                    </div>
+-                </a>
+-            </li>
+-        }
+-   
+-    </ul><!-- End Notification Dropdown Menu -->
+-</nav><!-- End Notification Nav -->
++<app-shell pageTitle="Créer un événement" [breadcrumbs]="[{label:'Événements'},{label:'Liste des événements'},{label:'Création d\'un événement'}]">
+ 
+-        
+-        <!-- Sign Out -->
+-        <li class="nav-item">
+-            <a class="nav-link" href="javascript:;" (click)="redirectToConnexion()">
+-                <i class="bi bi-box-arrow-right"></i>
+-                <span> Deconnexion  <br></span>
+-            </a>
+-        </li><!-- End Sign Out -->
+-    </ul><!-- End Profile Dropdown Items -->
+-  </nav><!-- End Navigation Icons -->
+-  
+-  </header><!-- End Header -->
+-  
+-  <!-- Sidebar -->
+-  <aside id="sidebar" class="sidebar" *ngIf="!isSidebarHidden">
+-    <ul class="sidebar-nav" id="sidebar-nav">
+-      <li class="nav-item">
+-        <a class="nav-link " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="/">
+-          <i class="bi bi-layout-text-window-reverse"></i><span>Calendrier</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="tables-nav" class="nav-content collapse show" data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/calendrier-m" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Vue Mensuelle</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a routerLink="/calendrier-j" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>To Do liste</span>
+-            </a>
+-          </li>
+-        </ul>
+-      </li><!-- End Tables Nav -->
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+-          <i class="bi bi-journal-text"></i><span>Événements</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/list-events" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Liste des Événements</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a class="active" routerLink="/create-event" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Création d'un Événement</span>
+-            </a>
+-          </li>
+-        </ul><!-- End Forms Nav -->
+-      </li><!-- End Sidebar Nav -->
+-      <li class="nav-heading">Utilisateur</li>
+-  
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" href="javascript:;" routerLink="/profile">
+-          <i class="bi bi-person"></i>
+-          <span>Profile</span>
+-        </a>
+-      </li><!-- End Profile Page Nav -->
+-    </ul>
+-  </aside><!-- End Sidebar -->
+-  
+-  
+-  
+-
+-    <!-- ======= Main Content ======= -->
+-    <main>
+-        <div  class="main"   [class]="isSidebarHidden?'expanded':''">
+-            <!-- Page Title -->
+-            <div class="pagetitle">
+-            <h1>Événements</h1>
+-            <nav>
+-              <ol class="breadcrumb">
+-                <li class="breadcrumb-item">Événements</li>
+-                <li class="breadcrumb-item active">Création</li>
+-              </ol>
+-            </nav>
+-          </div><!-- End Page Title -->
+-
+-        <section class="section">
+-            <div class="row">
+-                <div class="col-lg-12">
+-                    <!-- Your form goes here -->
+-                    <div class="card">
+-                        <div class="card-body">
+-                            <h5 class="card-title">Créer un événement</h5>
+-                            <p>Entrez les détails de l'événement ci-dessous :</p>
+-                            <!-- Formulaire de création d'un nouvel événement -->
+-                            <form class="container mt-5" #eventForm="ngForm" (ngSubmit)="addEvent(eventForm)">
+-                                <!-- Champ caché pour le statut de l'événement avec valeur par défaut -->
+-                                <input type="hidden" name="statutEvent" value="En cours">
+-                                <!-- Champ pour la description de l'événement -->
+-                                <label for="description">Description :</label><br>
+-                                <input ngModel required type="text" class="form-control" id="description" name="descriptionEvent"><br><br>
+-
+-                                <!-- Champ pour la date de l'événement -->
+-                                <label for="date">Date :</label><br>
+-                                <input ngModel required type="datetime-local" class="form-control" id="date" name="dateEvent"><br><br>
+-
+-                                <!-- Champ pour la fréquence de l'événement -->
+-                                <label for="frequence">Fréquence :</label><br>
+-                                <select ngModel required id="frequence" class="form-control" name="frequenceEvent">
+-                                    <option value="Trimestrielle">Trimestrielle</option>
+-                                    <option value="Bimestrielle">Bimestrielle</option>
+-                                    <option value="Mensuelle">Mensuelle</option>
+-                                    <!-- Ajoutez d'autres options de fréquence si nécessaire -->
+-                                </select><br><br>
++  <div class="ge-card">
++    <div class="ge-card-header">
++      <div class="ge-card-icon"><i class="bi bi-calendar-plus"></i></div>
++      <div>
++        <h5 class="ge-card-title">Ajouter un nouvel événement</h5>
++        <p class="ge-card-subtitle">Entrez les détails de l'événement ci-dessous.</p>
++      </div>
++    </div>
+ 
+-                                <label for="prorogeable">Prorogeable :</label><br>
+-                                <select ngModel required id="prorogeable" class="form-control" name="prorogeableEvent">
+-                                    <option value="true">Oui</option>
+-                                    <option value="false">Non</option>
+-                                </select><br><br>
++    <form #eventForm="ngForm" (ngSubmit)="addEvent(eventForm)">
++      <input type="hidden" name="statutEvent" value="En cours">
+ 
+-                                <!-- Champ pour l'option de l'événement -->
+-                                <label for="option">Option :</label><br>
+-                                <input [ngModel]="showOptionField ? optionField.value : null" [disabled]="!showOptionField" required type="text" class="form-control" id="option" name="optionEvent" #optionField><br><br>
++      <div class="ge-form-row">
++        <div class="ge-form-col">
++          <label for="description" class="ge-label">Description <span class="ge-required">*</span></label>
++          <div class="ge-input-group">
++            <i class="bi bi-card-text ge-input-icon"></i>
++            <input ngModel required type="text" class="ge-form-control" id="description" name="descriptionEvent" placeholder="Entrez la description de l'événement">
++          </div>
++        </div>
++        <div class="ge-form-col">
++          <label for="date" class="ge-label">Date <span class="ge-required">*</span></label>
++          <div class="ge-input-group">
++            <i class="bi bi-calendar-event ge-input-icon"></i>
++            <input ngModel required type="datetime-local" class="ge-form-control" id="date" name="dateEvent">
++          </div>
++        </div>
++      </div>
+ 
+-                                <!-- Bouton pour ajouter ou supprimer le champ d'option -->
+-                                <button type="button" class="btn btn-outline-primary" (click)="toggleOptionField()">Afficher/Masquer le champ d'option</button>
++      <div class="ge-form-row">
++        <div class="ge-form-col">
++          <label for="frequence" class="ge-label">Fréquence <span class="ge-required">*</span></label>
++          <div class="ge-input-group">
++            <i class="bi bi-arrow-repeat ge-input-icon"></i>
++            <select ngModel required id="frequence" class="ge-form-control" name="frequenceEvent">
++              <option value="" disabled selected>Sélectionnez la fréquence</option>
++              <option value="Trimestrielle">Trimestrielle</option>
++              <option value="Bimestrielle">Bimestrielle</option>
++              <option value="Mensuelle">Mensuelle</option>
++            </select>
++          </div>
++        </div>
++        <div class="ge-form-col">
++          <label for="prorogeable" class="ge-label">Prorogeable</label>
++          <div class="ge-input-group">
++            <i class="bi bi-clock-history ge-input-icon"></i>
++            <select ngModel required id="prorogeable" class="ge-form-control" name="prorogeableEvent">
++              <option value="" disabled selected>Indiquez si l'événement est prorogeable</option>
++              <option value="true">Oui</option>
++              <option value="false">Non</option>
++            </select>
++          </div>
++        </div>
++      </div>
+ 
+-                                <!-- Div pour contenir les champs d'options dynamiques -->
+-                                <div id="optionFieldsContainer" class="mt-3">
+-                                    <!-- Les champs d'options dynamiques seront ajoutés ici -->
+-                                </div>
++      <div class="mb-2">
++        <label for="option" class="ge-label">Option</label>
++        <div class="ge-input-group">
++          <i class="bi bi-gear ge-input-icon"></i>
++          <input [ngModel]="showOptionField ? optionField.value : null" [disabled]="!showOptionField" type="text" class="ge-form-control" id="option" name="optionEvent" #optionField placeholder="Entrez une option (facultatif)">
++        </div>
++      </div>
+ 
+-                                <!-- Bouton de soumission du formulaire -->
+-                                <button type="submit" class="btn btn-outline-success mb-5">Créer l'événement</button>
++      <button type="button" class="ge-btn ge-btn-outline mb-3" style="margin-top:10px;" (click)="toggleOptionField()">
++        <i class="bi" [ngClass]="showOptionField ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
++        Afficher / Masquer les options avancées
++      </button>
+ 
+-                            </form>
+-                        </div>
+-                    </div>
+-                    <!-- End of your form -->
+-                </div>
+-            </div>
+-        </section>
+-    </div><!-- End Main Content -->
+-</main>
++      <div id="optionFieldsContainer"></div>
+ 
++      <hr style="border-color: var(--ge-border); margin: 14px 0 22px;">
+ 
++      <div style="display:flex; gap:12px; justify-content:flex-end;">
++        <button type="button" class="ge-btn ge-btn-outline" (click)="cancel()">Annuler</button>
++        <button type="submit" class="ge-btn ge-btn-primary"><i class="bi bi-plus-lg"></i> Créer l'événement</button>
++      </div>
++    </form>
++  </div>
+ 
+-<footer id="footer" class="footer">
+-    <div class="copyright">
+-        &copy; Copyright <strong><span>SMI(Société Le Monde Informatique)</span></strong>. Tous droits réservés
+-    </div>
+-</footer>
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.ts b/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.ts
+index 0a86ef6..171340b 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/create-event/create-event.component.ts	
+@@ -3,11 +3,12 @@ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+ import { EventService } from '../services/event.service';
+ import { CommonModule, Location } from '@angular/common';
+ import { Router, RouterLink } from '@angular/router';
++import { ShellComponent } from '../shell/shell.component';
+ 
+ @Component({
+   selector: 'app-create-event',
+   standalone: true,
+-  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink],
++  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink,ShellComponent],
+   templateUrl: './create-event.component.html',
+   styleUrl: './create-event.component.css'
+ })
+@@ -83,4 +84,8 @@ updateNotificationIndices() {
+     this.isSidebarHidden = !this.isSidebarHidden;
+   }
+ 
++  cancel() {
++    this.location.back();
++  }
++
+ }
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.html b/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.html
+index f5ece49..27f097e 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.html	
+@@ -1,77 +1,69 @@
++<div class="ge-auth-page">
++  <div class="ge-auth-blob b1"></div>
++  <div class="ge-auth-blob b2"></div>
+ 
+-<main>
+-    <div class="container">
+-  
+-      <section class="section register min-vh-100 d-flex flex-column align-items-center justify-content-center py-4">
+-        <div class="container">
+-          <div class="row justify-content-center">
+-            <div class="col-lg-4 col-md-6 d-flex flex-column align-items-center justify-content-center">
+-              <div class="d-flex justify-content-center py-4">
+-                <a href="#" class="logo d-flex align-items-center w-auto">
+-                  <img src="assets\png\gest.png" alt="">
+-                  <span class="d-none d-lg-block">Gestion Event</span>
+-                </a>
+-              </div><!-- End Logo -->
+-              
+-  
+-              <div class="card mb-3">
+-                <div class="card-body">
+-  
+-                  <div class="pt-4 pb-2">
+-                    <h5 class="card-title text-center pb-0 fs-4">Créer un Compte</h5>
+-                    <p class="text-center small">Entrez vos informations personnelles pour créer un compte</p>
+-                  </div>
+-  
+-                  <form #form="ngForm" (ngSubmit)="inscription(form)" class="row g-3 needs-validation" novalidate>
+-                    <div class="col-12">
+-                      <label for="nom" class="form-label">Nom :</label>
+-                      <input ngModel required type="text" name="nom" class="form-control" id="nom">
+-                      <div class="invalid-feedback">S'il vous plaît entrez votre nom!</div>
+-                    </div>
+-  
+-                    <div class="col-12">
+-                      <label for="prenom" class="form-label">Prénom :</label>
+-                      <input ngModel required type="text" name="prenom" class="form-control" id="prenom">
+-                      <div class="invalid-feedback">S'il vous plaît entrez votre prenom!</div>
+-                    </div>
+-  
+-                    <div class="col-12">
+-                      <label for="email" class="form-label">Email :</label>
+-                      <input ngModel required type="email" name="email" class="form-control" id="email">
+-                      <div class="invalid-feedback">S'il vous plaît, mettez une adresse email valide!</div>
+-                    </div>
+-  
+-                    <div class="col-12">
+-                      <label for="mdp" class="form-label">Mot de passe :</label>
+-                      <input ngModel required type="password" name="mdp" class="form-control" id="mdp">
+-                      <div class="invalid-feedback">S'il vous plait entrez votre mot de passe!</div>
+-                    </div>
+-  
+-                    <div class="col-12">
+-                      <div class="form-check">
+-                        <input class="form-check-input" name="terms" type="checkbox" value="" id="acceptTerms" required>
+-                        <label class="form-check-label" for="acceptTerms">Je suis d'accord et j'accepte les <a class="terms-link" >termes et conditions</a></label>
+-                        <div class="invalid-feedback">Vous devez être d'accord avant de soumettre.</div>
+-                      </div>
+-                    </div>
+-                    <div class="col-12">
+-                      <button type="submit" [disabled]="form.invalid" class="btn btn-primary w-100">Créer un Compte</button>
+-                    </div>
+-                    <div class="col-12">
+-                      <p class="small mb-0">Vous avez déjà un compte? <a href="http://localhost:4200/connexion">Connexion</a></p>
+-                    </div>
+-                  </form>
+-  
+-                </div>
+-              </div>
+-  
+-            
+-  
+-            </div>
++  <div class="ge-auth-card">
++    <div class="ge-auth-logo">
++      <i class="bi bi-calendar2-check-fill" style="color: var(--ge-navy);"></i>
++      Gestion <span class="accent">Event</span>
++    </div>
++
++    <div class="ge-auth-icon-circle">
++      <i class="bi bi-person-plus"></i>
++    </div>
++    <h1 class="ge-auth-title">Créer un compte</h1>
++    <p class="ge-auth-subtitle">Entrez vos informations personnelles pour créer un compte</p>
++
++    <form #form="ngForm" (ngSubmit)="inscription(form)" class="needs-validation" novalidate>
++      <div class="ge-form-row mb-0">
++        <div class="ge-form-col">
++          <label for="nom" class="ge-label">Nom</label>
++          <div class="ge-input-group">
++            <i class="bi bi-person ge-input-icon"></i>
++            <input ngModel required type="text" name="nom" class="ge-form-control" id="nom" placeholder="Votre nom">
+           </div>
+         </div>
+-      </section>
+-  
+-    </div>
+-  </main>
+- 
+\ No newline at end of file
++        <div class="ge-form-col">
++          <label for="prenom" class="ge-label">Prénom</label>
++          <div class="ge-input-group">
++            <i class="bi bi-person ge-input-icon"></i>
++            <input ngModel required type="text" name="prenom" class="ge-form-control" id="prenom" placeholder="Votre prénom">
++          </div>
++        </div>
++      </div>
++
++      <div class="mb-3">
++        <label for="email" class="ge-label">Email</label>
++        <div class="ge-input-group">
++          <i class="bi bi-envelope ge-input-icon"></i>
++          <input ngModel required type="email" name="email" class="ge-form-control" id="email" placeholder="email@utilisateur.com">
++        </div>
++      </div>
++
++      <div class="mb-3">
++        <label for="mdp" class="ge-label">Mot de passe</label>
++        <div class="ge-input-group">
++          <i class="bi bi-lock ge-input-icon"></i>
++          <input ngModel required type="password" name="mdp" class="ge-form-control" id="mdp" placeholder="Choisissez un mot de passe">
++        </div>
++      </div>
++
++      <div class="form-check mb-3">
++        <input class="form-check-input" name="terms" type="checkbox" value="" id="acceptTerms" required>
++        <label class="form-check-label small" for="acceptTerms">
++          Je suis d'accord et j'accepte les <a href="javascript:;" class="terms-link">termes et conditions</a>
++        </label>
++      </div>
++
++      <button type="submit" [disabled]="form.invalid" class="ge-btn ge-btn-primary ge-btn-block">
++        <i class="bi bi-person-check"></i> Créer un compte
++      </button>
++
++      <div class="ge-divider">ou</div>
++
++      <p class="text-center small mb-0">
++        Vous avez déjà un compte ? <a routerLink="/connexion">Connectez-vous</a>
++      </p>
++    </form>
++  </div>
++</div>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.ts b/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.ts
+index 330587d..b404768 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/inscription/inscription.component.ts	
+@@ -1,12 +1,12 @@
+ import { Component } from '@angular/core';
+ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+ import { ConnexionService } from '../services/connexion.service';
+-import { Router } from '@angular/router';
++import { Router, RouterLink } from '@angular/router';
+ 
+ @Component({
+   selector: 'app-inscription',
+   standalone: true,
+-  imports: [ReactiveFormsModule,FormsModule],
++  imports: [ReactiveFormsModule,FormsModule,RouterLink],
+   templateUrl: './inscription.component.html',
+   styleUrl: './inscription.component.css'
+ })
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.html b/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.html
+index b28d53c..ee73498 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.html	
+@@ -1,151 +1,37 @@
+-<header id="header" class="header fixed-top d-flex align-items-center">
+-  <!-- Logo -->
+-  <div class="d-flex align-items-center justify-content-between">
+-      <a class="logo d-flex align-items-center">
+-          <img src="assets\png\gest.png">
+-          <span class="d-none d-lg-block">Gestion Event</span>
+-      </a>
+-      <i class="bi bi-list toggle-sidebar-btn" (click)="toggleSidebar()"></i>
+-  </div><!-- End Logo -->
+-  <!-- Search Bar -->
+-  <div class="search-bar">
+-      <form class="search-form d-flex align-items-center" method="POST" action="">
+-          <input type="text" name="query" placeholder="Search" title="Enter search keyword">
+-          <button type="submit" title="Search"><i class="bi bi-search"></i></button>
+-      </form>
+-  </div><!-- End Search Bar -->
+-  <!-- Navigation Icons -->
+-<nav class="header-nav ms-auto">
+-  <ul class="d-flex align-items-center">
+-      <!-- Search Bar Toggle Icon -->
+-      <li class="nav-item d-block d-lg-none">
+-          <a class="nav-link nav-icon search-bar-toggle" href="#">
+-              <i class="bi bi-search"></i>
+-          </a>
+-      </li><!-- End Search Icon-->
+-      <!-- Notification Icon Dropdown -->
+-<nav class="nav-item dropdown">
+-  <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+-      <i class="bi bi-bell"></i>
+-      <span class="badge bg-primary badge-number">{{ notifications.length }}</span> <!-- Nombre de notifications -->
+-  </a><!-- End Notification Icon -->
+-  <!-- Notification Dropdown Menu -->
+-  <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
+-      
+-      @for (notification of notifications; track $index) {
+-          <li >
+-              <a class="dropdown-item notification-item" >
+-                  <div class="notification-content">
+-                      <!--span class="notification-text">{{ notification }}</span-->
+-                      <span class="notification-text"> {{notification}} </span>
+-                  </div>
+-              </a>
+-          </li>
+-      }
+- 
+-  </ul><!-- End Notification Dropdown Menu -->
+-</nav><!-- End Notification Nav -->
+-      <!-- Sign Out -->
+-      <li class="nav-item">
+-          <a class="nav-link" href="javascript:;" (click)="redirectToConnexion()">
+-              <i class="bi bi-box-arrow-right"></i>
+-              <span> Deconnexion  <br></span>
+-          </a>
+-      </li><!-- End Sign Out -->
+-  </ul><!-- End Profile Dropdown Items -->
+-</nav><!-- End Navigation Icons -->
+-
+-</header><!-- End Header -->
+-
+-<!-- Sidebar -->
+-<aside id="sidebar" class="sidebar" *ngIf="!isSidebarHidden">
+-  <ul class="sidebar-nav" id="sidebar-nav">
+-    <li class="nav-item">
+-      <a class="nav-link " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="/">
+-        <i class="bi bi-layout-text-window-reverse"></i><span>Calendrier</span><i class="bi bi-chevron-down ms-auto"></i>
+-      </a>
+-      <ul id="tables-nav" class="nav-content collapse show" data-bs-parent="#sidebar-nav">
+-        <li>
+-          <a routerLink="/calendrier-m" href="javascript:;">
+-            <i class="bi bi-circle"></i><span>Vue Mensuelle</span>
+-          </a>
+-        </li>
+-        <li>
+-          <a class="active" routerLink="/calendrier-j" href="javascript:;">
+-            <i class="bi bi-circle"></i><span>To Do liste</span>
+-          </a>
+-        </li>
+-      </ul>
+-    </li><!-- End Tables Nav -->
+-    <li class="nav-item">
+-      <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+-        <i class="bi bi-journal-text"></i><span>Événements</span><i class="bi bi-chevron-down ms-auto"></i>
+-      </a>
+-      <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+-        <li>
+-          <a routerLink="/list-events" href="javascript:;">
+-            <i class="bi bi-circle"></i><span>Liste des Événements</span>
+-          </a>
+-        </li>
+-        <li>
+-          <a routerLink="/create-event" href="javascript:;">
+-            <i class="bi bi-circle"></i><span>Création d'un Événement</span>
+-          </a>
+-        </li>
+-      </ul><!-- End Forms Nav -->
+-    </li><!-- End Sidebar Nav -->
+-    <li class="nav-heading">Utilisateur</li>
++<app-shell pageTitle="Calendrier" [breadcrumbs]="[{label:'Calendrier'},{label:'To Do liste'}]">
+ 
+-    <li class="nav-item">
+-      <a class="nav-link collapsed" href="javascript:;" routerLink="/profile">
+-        <i class="bi bi-person"></i>
+-        <span>Profile</span>
++  <div class="ge-card">
++    <div class="ge-card-header-row">
++      <div style="display:flex; gap:14px; align-items:flex-start;">
++        <div class="ge-card-icon"><i class="bi bi-clipboard-check"></i></div>
++        <div>
++          <h5 class="ge-card-title">Ma To Do liste</h5>
++          <p class="ge-card-subtitle">Retrouvez ici tous vos événements à venir et en cours.</p>
++        </div>
++      </div>
++      <a routerLink="/create-event" class="ge-btn ge-btn-primary">
++        <i class="bi bi-plus-lg"></i> Nouvelle tâche
+       </a>
+-    </li><!-- End Profile Page Nav -->
+-  </ul>
+-</aside><!-- End Sidebar -->
+-
+-
+-
+-  <!-- ======= Main Content ======= -->
+-  <div  class="main"   [class]="isSidebarHidden?'expanded':''">
+-      <!-- Page Title -->
+-      <div  class="pagetitle">
+-          <h1>Calendrier</h1>
+-          <nav>
+-            <ol class="breadcrumb">
+-              
+-              <li class="breadcrumb-item">Calendrier</li>
+-              <li class="breadcrumb-item active">To Do list</li>
+-            </ol>
+-          </nav>
+-        </div><!-- End Page Title -->
+-
+-  
+-    <div *ngIf="todayEvents.length > 0; else noEvents">
+-        <full-calendar [options]="calendarOptions"></full-calendar>
+     </div>
+-      
+-    <ng-template #noEvents>
+-        <div class="alert alert-info text-center">{{ noEventsMessage }}</div>
+-    </ng-template>
+-    
+-    
+-   
+-    
++
+     @if (todayEvents.length > 0) {
+       @for (event of todayEvents; track $index) {
+-        <div class="alert alert-info text-center"> 
+-          <h3 class="event-title">{{event?.title}}</h3>
+-          <p class="event-description">{{event?.description}}</p>
+-          <p class="event-start">{{event?.start}}</p>
++        <div class="ge-todo-item">
++          <div class="ge-todo-icon"><i class="bi bi-clock"></i></div>
++          <div class="ge-todo-body">
++            <h6>{{ event?.title }}</h6>
++            <span class="ge-badge-status" [ngClass]="event?.description === 'Terminé' ? 'success' : 'warning'">
++              {{ event?.description }}
++            </span>
++            <div class="ge-todo-meta mt-1">
++              <i class="bi bi-calendar3"></i> {{ event?.start }}
++            </div>
++          </div>
+         </div>
+       }
++    } @else {
++      <div class="ge-alert-info text-center">{{ noEventsMessage }}</div>
+     }
+-</div>
+-    <footer id="footer" class="footer"class="footer fixed-bottom">
+-      <div class="copyright">
+-          &copy; Copyright <strong><span>SMI(Société Le Monde Informatique)</span></strong>. Tous droits réservés
+-      </div>
+-  </footer>
+-  
+\ No newline at end of file
++  </div>
++
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.ts b/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.ts
+index 52ffd2e..e5b7123 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/jour/jour.component.ts	
+@@ -7,12 +7,13 @@ import { DateSelectArg } from '@fullcalendar/core';
+ import { EventInput } from '@fullcalendar/core';
+ import { CommonModule } from '@angular/common';
+ import { Router, RouterLink } from '@angular/router';
++import { ShellComponent } from '../shell/shell.component';
+ 
+ 
+ @Component({
+   selector: 'app-jour',
+   standalone: true,
+-  imports: [CommonModule,RouterLink],
++  imports: [CommonModule,RouterLink,ShellComponent],
+   templateUrl: './jour.component.html',
+   styleUrl: './jour.component.css',
+   schemas: [CUSTOM_ELEMENTS_SCHEMA]
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.html b/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.html
+index 8b6879d..3dc91bb 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.html	
+@@ -1,184 +1,68 @@
+-<header id="header" class="header fixed-top d-flex align-items-center">
+-    <!-- Logo -->
+-    <div class="d-flex align-items-center justify-content-between">
+-        <a class="logo d-flex align-items-center">
+-            <img src="assets\png\gest.png">
+-            <span class="d-none d-lg-block">Gestion Event</span>
+-        </a>
+-        <i class="bi bi-list toggle-sidebar-btn" (click)="toggleSidebar()"></i>
+-    </div><!-- End Logo -->
+-    <!-- Search Bar -->
+-    <div class="search-bar">
+-        <form class="search-form d-flex align-items-center" method="POST" action="">
+-            <input type="text" name="query" placeholder="Search" title="Enter search keyword">
+-            <button type="submit" title="Search"><i class="bi bi-search"></i></button>
+-        </form>
+-    </div><!-- End Search Bar -->
+-    <!-- Navigation Icons -->
+-  <nav class="header-nav ms-auto">
+-    <ul class="d-flex align-items-center">
+-        <!-- Search Bar Toggle Icon -->
+-        <li class="nav-item d-block d-lg-none">
+-            <a class="nav-link nav-icon search-bar-toggle" href="#">
+-                <i class="bi bi-search"></i>
+-            </a>
+-        </li><!-- End Search Icon-->
+-       <!-- Notification Icon Dropdown -->
+-<nav class="nav-item dropdown">
+-  <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+-      <i class="bi bi-bell"></i>
+-      <span class="badge bg-primary badge-number">{{ notifications.length }}</span> <!-- Nombre de notifications -->
+-  </a><!-- End Notification Icon -->
+-  <!-- Notification Dropdown Menu -->
+-  <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
+-      
+-      @for (notification of notifications; track $index) {
+-          <li >
+-              <a class="dropdown-item notification-item" >
+-                  <div class="notification-content">
+-                      <!--span class="notification-text">{{ notification }}</span-->
+-                      <span class="notification-text"> {{notification}} </span>
+-                  </div>
+-              </a>
+-          </li>
+-      }
+- 
+-  </ul><!-- End Notification Dropdown Menu -->
+-</nav><!-- End Notification Nav -->
+-        <!-- Sign Out -->
+-        <li class="nav-item">
+-            <a class="nav-link" href="javascript:;" (click)="redirectToConnexion()">
+-                <i class="bi bi-box-arrow-right"></i>
+-                <span> Deconnexion  <br></span>
+-            </a>
+-        </li><!-- End Sign Out -->
+-    </ul><!-- End Profile Dropdown Items -->
+-  </nav><!-- End Navigation Icons -->
+-  
+-  </header><!-- End Header -->
+-  
+-  <!-- Sidebar -->
+-  <aside id="sidebar" class="sidebar" *ngIf="!isSidebarHidden">
+-    <ul class="sidebar-nav" id="sidebar-nav">
+-      <li class="nav-item">
+-        <a class="nav-link " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="/">
+-          <i class="bi bi-layout-text-window-reverse"></i><span>Calendrier</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="tables-nav" class="nav-content collapse show" data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/calendrier-m" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Vue Mensuelle</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a routerLink="/calendrier-j" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>To Do liste</span>
+-            </a>
+-          </li>
+-        </ul>
+-      </li><!-- End Tables Nav -->
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+-          <i class="bi bi-journal-text"></i><span>Événements</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a class="active"routerLink="/list-events" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Liste des Événements</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a  routerLink="/create-event" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Création d'un Événement</span>
+-            </a>
+-          </li>
+-        </ul><!-- End Forms Nav -->
+-      </li><!-- End Sidebar Nav -->
+-      <li class="nav-heading">Utilisateur</li>
+-  
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" href="javascript:;" routerLink="/profile">
+-          <i class="bi bi-person"></i>
+-          <span>Profile</span>
+-        </a>
+-      </li><!-- End Profile Page Nav -->
+-    </ul>
+-  </aside><!-- End Sidebar -->
+-  
+-  
+-  
++<app-shell pageTitle="Liste des événements" [breadcrumbs]="[{label:'Événements'},{label:'Liste des événements'}]">
+ 
+-    <!-- ======= Main Content ======= -->
+-    <main>
+-        <div  class="main"   [class]="isSidebarHidden?'expanded':''">
+-            <!-- Page Title -->
+-            <div class="pagetitle">
+-        <h1>Événements</h1>
+-        <nav>
+-            <ol class="breadcrumb">
+-             
+-                <li class="breadcrumb-item">Événements</li>
+-                <li class="breadcrumb-item active">Liste</li>
+-            </ol>
+-        </nav>
+-    </div><!-- End Page Title -->
+-
+-    <section class="section">
+-        <div class="row">
+-            <div class="col-lg-12">
+-
+-                <div class="card">
+-                    <div class="card-body">
+-                        <h5 class="card-title">Tableau des événements</h5>
+-                        <p>Ce tableau affiche la liste des événements.</p>
+-                        <!-- Search Bar -->
+-                        <!-- Ajoutez ici le code de la table de données -->
+-                        <div class="datatable-wrapper datatable-loading no-footer sortable searchable fixed-columns">
+-                            <!-- Tableau de données -->
+-                            <table class="table datatable" id="tableEvenements">
+-                                <!-- Tableau pour afficher la liste des événements -->
+-                                <thead>
+-                                    <tr>
+-                                        <th>ID</th>
+-                                        <th>Description</th>
+-                                        <th>Date</th>
+-                                        <th>Statut</th>
+-                                        <th>Fréquence</th>
+-                                        <th>Prorogeable</th>
+-                                        <th>Option</th>
+-                                    </tr>
+-                                </thead>
+-                                <tbody>
+-                                    @for (event of listEvents; track $index) {
+-                                    <tr>
+-                                        <td>{{event?.id}}</td>
+-                                        <td>{{event?.descriptionEvent}}</td>
+-                                        <td>{{event?.dateEvent}}</td>
+-                                        <td>{{event?.statutEvent}}</td>
+-                                        <td>{{event?.frequenceEvent}}</td>
+-                                        <td>{{event?.prorogeableEvent}}</td>
+-                                        <td>{{event?.optionEvent}}</td>
+-                                        <!-- Ajout des boutons Modifier et Supprimer -->
+-                                        <td>
+-                                            <button class="btn btn-primary" routerLink="../modifEvent/{{event?.id}}">Modifier </button> 
+-                                            <button class="btn btn-danger" (click)="supprimerEvent(event?.id)">Supprimer</button>
+-                                        </td>
+-                                    </tr>
+-                                    }
+-                                </tbody>
+-                            </table>
+-                        </div>
+-
+-                    </div>
+-                </div>
+-
+-            </div>
++  <div class="ge-card">
++    <div class="ge-card-header-row">
++      <div style="display:flex; gap:14px; align-items:flex-start;">
++        <div class="ge-card-icon"><i class="bi bi-calendar2-check"></i></div>
++        <div>
++          <h5 class="ge-card-title">Liste des événements</h5>
++          <p class="ge-card-subtitle">Consultez et gérez tous vos événements.</p>
+         </div>
+-    </section>
+-</div><!-- End Main Content -->
+-</main>
+-<footer id="footer" class="footer">
+-    <div class="copyright">
+-        &copy; Copyright <strong><span>SMI(Société Le Monde Informatique)</span></strong>. Tous droits réservés
++      </div>
++      <a routerLink="/create-event" class="ge-btn ge-btn-primary">
++        <i class="bi bi-plus-lg"></i> Créer un événement
++      </a>
+     </div>
+-</footer>
++
++    <div class="ge-table-wrap">
++      <table class="ge-table">
++        <thead>
++          <tr>
++            <th>ID</th>
++            <th>Description</th>
++            <th>Date</th>
++            <th>Statut</th>
++            <th>Fréquence</th>
++            <th>Prorogeable</th>
++            <th>Option</th>
++            <th>Actions</th>
++          </tr>
++        </thead>
++        <tbody>
++          @for (event of listEvents; track $index) {
++          <tr>
++            <td>{{event?.id}}</td>
++            <td>{{event?.descriptionEvent}}</td>
++            <td>{{event?.dateEvent}}</td>
++            <td>
++              <span class="ge-badge-status" [ngClass]="event?.statutEvent === 'Terminé' ? 'success' : 'warning'">
++                {{event?.statutEvent}}
++              </span>
++            </td>
++            <td>{{event?.frequenceEvent}}</td>
++            <td>
++              <span class="ge-badge-status" [ngClass]="event?.prorogeableEvent === 'true' || event?.prorogeableEvent === true ? 'success' : 'danger'">
++                {{ (event?.prorogeableEvent === 'true' || event?.prorogeableEvent === true) ? 'Oui' : 'Non' }}
++              </span>
++            </td>
++            <td>{{event?.optionEvent || '-'}}</td>
++            <td>
++              <div class="ge-table-actions">
++                <button class="ge-btn ge-btn-outline-primary ge-btn-sm" routerLink="../modifEvent/{{event?.id}}">
++                  <i class="bi bi-pencil"></i> Modifier
++                </button>
++                <button class="ge-btn ge-btn-outline-danger ge-btn-sm" (click)="supprimerEvent(event?.id)">
++                  <i class="bi bi-trash"></i> Supprimer
++                </button>
++              </div>
++            </td>
++          </tr>
++          } @empty {
++          <tr><td colspan="8" class="text-center text-muted py-4">Aucun événement pour le moment.</td></tr>
++          }
++        </tbody>
++      </table>
++    </div>
++  </div>
++
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.ts b/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.ts
+index be18c1e..6d61571 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/list-events/list-events.component.ts	
+@@ -4,10 +4,11 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
+ import { CommonModule } from '@angular/common';
+ import { MatDialog } from '@angular/material/dialog';
+ import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
++import { ShellComponent } from '../shell/shell.component';
+ @Component({
+   selector: 'app-list-events',
+   standalone: true,
+-  imports: [RouterLink,CommonModule,RouterLink,ConfirmationDialogComponent],
++  imports: [RouterLink,CommonModule,ConfirmationDialogComponent,ShellComponent],
+   templateUrl: './list-events.component.html',
+   styleUrl: './list-events.component.css'
+ })
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.html b/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.html
+index bb2b70d..af32ec5 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.html	
+@@ -1,193 +1,83 @@
+-<header id="header" class="header fixed-top d-flex align-items-center">
+-    <!-- Logo -->
+-    <div class="d-flex align-items-center justify-content-between">
+-        <a class="logo d-flex align-items-center">
+-            <img src="assets\png\gest.png">
+-            <span class="d-none d-lg-block">Gestion Event</span>
+-        </a>
+-        <i class="bi bi-list toggle-sidebar-btn" (click)="toggleSidebar()"></i>
+-    </div><!-- End Logo -->
+-    <!-- Search Bar -->
+-    <div class="search-bar">
+-        <form class="search-form d-flex align-items-center" method="POST" action="">
+-            <input type="text" name="query" placeholder="Search" title="Enter search keyword">
+-            <button type="submit" title="Search"><i class="bi bi-search"></i></button>
+-        </form>
+-    </div><!-- End Search Bar -->
+-    <!-- Navigation Icons -->
+-  <nav class="header-nav ms-auto">
+-    <ul class="d-flex align-items-center">
+-        <!-- Search Bar Toggle Icon -->
+-        <li class="nav-item d-block d-lg-none">
+-            <a class="nav-link nav-icon search-bar-toggle" href="#">
+-                <i class="bi bi-search"></i>
+-            </a>
+-        </li><!-- End Search Icon-->
+-       <!-- Notification Icon Dropdown -->
+-<nav class="nav-item dropdown">
+-  <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+-      <i class="bi bi-bell"></i>
+-      <span class="badge bg-primary badge-number">{{ notifications.length }}</span> <!-- Nombre de notifications -->
+-  </a><!-- End Notification Icon -->
+-  <!-- Notification Dropdown Menu -->
+-  <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
+-      
+-      @for (notification of notifications; track $index) {
+-          <li >
+-              <a class="dropdown-item notification-item" >
+-                  <div class="notification-content">
+-                      <!--span class="notification-text">{{ notification }}</span-->
+-                      <span class="notification-text"> {{notification}} </span>
+-                  </div>
+-              </a>
+-          </li>
+-      }
+- 
+-  </ul><!-- End Notification Dropdown Menu -->
+-</nav><!-- End Notification Nav -->
+-        <!-- Sign Out -->
+-        <li class="nav-item">
+-            <a class="nav-link" href="javascript:;" (click)="redirectToConnexion()">
+-                <i class="bi bi-box-arrow-right"></i>
+-                <span> Deconnexion  <br></span>
+-            </a>
+-        </li><!-- End Sign Out -->
+-    </ul><!-- End Profile Dropdown Items -->
+-  </nav><!-- End Navigation Icons -->
+-  
+-  </header><!-- End Header -->
++<app-shell pageTitle="Modifier un événement" [breadcrumbs]="[{label:'Événements'},{label:'Liste des événements'},{label:'Modification'}]">
+ 
+- <!-- Sidebar -->
+- <aside id="sidebar" class="sidebar" *ngIf="!isSidebarHidden">
+-    <ul class="sidebar-nav" id="sidebar-nav">
+-      <li class="nav-item">
+-        <a class="nav-link " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="/">
+-          <i class="bi bi-layout-text-window-reverse"></i><span>Calendrier</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="tables-nav" class="nav-content collapse show" data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/calendrier-m" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Vue Mensuelle</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a routerLink="/calendrier-j" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>To Do liste</span>
+-            </a>
+-          </li>
+-        </ul>
+-      </li><!-- End Tables Nav -->
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+-          <i class="bi bi-journal-text"></i><span>Événements</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/list-events" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Liste des Événements</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a class="active" routerLink="/create-event" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Création d'un Événement</span>
+-            </a>
+-          </li>
+-        </ul><!-- End Forms Nav -->
+-      </li><!-- End Sidebar Nav -->
+-      <li class="nav-heading">Utilisateur</li>
+-  
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" href="javascript:;" routerLink="/profile">
+-          <i class="bi bi-person"></i>
+-          <span>Profile</span>
+-        </a>
+-      </li><!-- End Profile Page Nav -->
+-    </ul>
+-  </aside><!-- End Sidebar -->
+-  
+-  
+-  
+-
+-    <!-- ======= Main Content ======= -->
+-    <main>
+-        <div  class="main"   [class]="isSidebarHidden?'expanded':''">
+-            <!-- Page Title -->
+-            <div class="pagetitle">
+-            <h1>Événements</h1>
+-            <nav>
+-              <ol class="breadcrumb">
+-               
+-                <li class="breadcrumb-item">Événements</li>
+-                <li class="breadcrumb-item active">Modification</li>
+-              </ol>
+-            </nav>
+-          </div><!-- End Page Title -->
+-
+-        <section class="section">
+-            <div class="row">
+-                <div class="col-lg-12">
+-                    <!-- Your form goes here -->
+-                    <div class="card">
+-                        <div class="card-body">
+-                            <h5 class="card-title">Modifier un événement</h5>
+-                            <p>Entrez les nouveaux détails de l'événement ci-dessous :</p>
+-        <!-- Formulaire de création d'un nouvel événement -->
+-        <form class="container mt-5" #eventForm="ngForm" (ngSubmit)="editEvent(eventForm)">
+-            <!-- Champ pour la description de l'événement -->
+-            <label for="description">Description :</label><br>
+-            <input ngModel="{{event?.descriptionEvent}}" required type="text" class="form-control" id="description" name="descriptionEvent" ><br><br>
+-
+-            <!-- Champ pour la date de l'événement -->
+-            <label for="date">Date :</label><br>
+-            <input ngModel="{{event?.dateEvent}}" required type="datetime-local" class="form-control" id="date" name="dateEvent" ><br><br>
+-
+-            <!-- Champ pour le statut de l'événement -->
+-            <label for="statut">Statut :</label><br>
+-            <select ngModel="{{event?.statutEvent}}" required id="statut" class="form-control" name="statutEvent">
+-                <option value="En cours">En cours</option>
+-                <option value="Terminé">Terminé</option>
+-                
+-            </select><br><br>
+-
+-            <!-- Champ pour la fréquence de l'événement -->
+-            <label for="frequence">Fréquence :</label><br>
+-            <select ngModel="{{event?.frequenceEvent}}" required id="frequence" class="form-control" name="frequenceEvent">
+-                <option value="Trimestrielle">Trimestrielle</option>
+-                <option value="Bimestrielle">Bimestrielle</option>
+-                <option value="Mensuelle">Mensuelle</option>
+-                <!-- Ajoutez d'autres options de fréquence si nécessaire -->
+-            </select><br><br>
+-
+-            <label for="prorogeable">Prorogeable :</label><br>
+-            <select ngModel="{{event?.prorogeableEvent}}" required id="prorogeable" class="form-control" name="prorogeableEvent">
+-                <option value="true">Oui</option>
+-                <option value="false">Non</option>
+-            </select><br><br>
+-
+-            <!-- Champ pour l'option de l'événement -->
+-            <label for="option">Option :</label><br>
+-            <input ngModel="{{event?.optionEvent}}" required type="text" class="form-control" id="option" name="optionEvent"><br><br>
+-
+-            <!-- Bouton de soumission du formulaire -->
+-            <button type="submit" class="btn btn-outline-success mb-5" >Modifier l'événement</button>
++  <div class="ge-card">
++    <div class="ge-card-header">
++      <div class="ge-card-icon"><i class="bi bi-pencil-square"></i></div>
++      <div>
++        <h5 class="ge-card-title">Modifier un événement</h5>
++        <p class="ge-card-subtitle">Entrez les nouveaux détails de l'événement ci-dessous.</p>
++      </div>
++    </div>
+ 
++    <form #eventForm="ngForm" (ngSubmit)="editEvent(eventForm)">
++      <div class="ge-form-row">
++        <div class="ge-form-col">
++          <label for="description" class="ge-label">Description <span class="ge-required">*</span></label>
++          <div class="ge-input-group">
++            <i class="bi bi-card-text ge-input-icon"></i>
++            <input [ngModel]="event?.descriptionEvent" required type="text" class="ge-form-control" id="description" name="descriptionEvent">
++          </div>
++        </div>
++        <div class="ge-form-col">
++          <label for="date" class="ge-label">Date <span class="ge-required">*</span></label>
++          <div class="ge-input-group">
++            <i class="bi bi-calendar-event ge-input-icon"></i>
++            <input [ngModel]="event?.dateEvent" required type="datetime-local" class="ge-form-control" id="date" name="dateEvent">
++          </div>
++        </div>
++      </div>
+ 
++      <div class="ge-form-row">
++        <div class="ge-form-col">
++          <label for="statut" class="ge-label">Statut <span class="ge-required">*</span></label>
++          <div class="ge-input-group">
++            <i class="bi bi-flag ge-input-icon"></i>
++            <select [ngModel]="event?.statutEvent" required id="statut" class="ge-form-control" name="statutEvent">
++              <option value="En cours">En cours</option>
++              <option value="Terminé">Terminé</option>
++            </select>
++          </div>
++        </div>
++        <div class="ge-form-col">
++          <label for="frequence" class="ge-label">Fréquence <span class="ge-required">*</span></label>
++          <div class="ge-input-group">
++            <i class="bi bi-arrow-repeat ge-input-icon"></i>
++            <select [ngModel]="event?.frequenceEvent" required id="frequence" class="ge-form-control" name="frequenceEvent">
++              <option value="Trimestrielle">Trimestrielle</option>
++              <option value="Bimestrielle">Bimestrielle</option>
++              <option value="Mensuelle">Mensuelle</option>
++            </select>
++          </div>
++        </div>
++      </div>
+ 
+-       
+-        </form>
+-    </div>
+-</div>
+-<!-- End of your form -->
+-</div>
+-</div>
+-</section>
+-</div><!-- End Main Content -->
+-</main>
++      <div class="ge-form-row">
++        <div class="ge-form-col">
++          <label for="prorogeable" class="ge-label">Prorogeable</label>
++          <div class="ge-input-group">
++            <i class="bi bi-clock-history ge-input-icon"></i>
++            <select [ngModel]="event?.prorogeableEvent" required id="prorogeable" class="ge-form-control" name="prorogeableEvent">
++              <option value="true">Oui</option>
++              <option value="false">Non</option>
++            </select>
++          </div>
++        </div>
++        <div class="ge-form-col">
++          <label for="option" class="ge-label">Option</label>
++          <div class="ge-input-group">
++            <i class="bi bi-gear ge-input-icon"></i>
++            <input [ngModel]="event?.optionEvent" type="text" class="ge-form-control" id="option" name="optionEvent">
++          </div>
++        </div>
++      </div>
+ 
++      <hr style="border-color: var(--ge-border); margin: 14px 0 22px;">
+ 
++      <div style="display:flex; gap:12px; justify-content:flex-end;">
++        <button type="button" class="ge-btn ge-btn-outline" (click)="cancel()">Annuler</button>
++        <button type="submit" class="ge-btn ge-btn-primary"><i class="bi bi-check-lg"></i> Modifier l'événement</button>
++      </div>
++    </form>
++  </div>
+ 
+-<footer id="footer" class="footer">
+-<div class="copyright">
+-&copy; Copyright <strong><span>SMI(Société Le Monde Informatique)</span></strong>. Tous droits réservés
+-</div>
+-</footer>
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.ts b/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.ts
+index fa7193f..8c6d79d 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/modif-event/modif-event.component.ts	
+@@ -3,11 +3,12 @@ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+ import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
+ import { EventService } from '../services/event.service';
+ import { CommonModule, Location } from '@angular/common';
++import { ShellComponent } from '../shell/shell.component';
+ 
+ @Component({
+   selector: 'app-modif-event',
+   standalone: true,
+-  imports: [ReactiveFormsModule,FormsModule,RouterLink,CommonModule],
++  imports: [ReactiveFormsModule,FormsModule,RouterLink,CommonModule,ShellComponent],
+   templateUrl: './modif-event.component.html',
+   styleUrl: './modif-event.component.css'
+ })
+@@ -45,6 +46,9 @@ isSidebarHidden: boolean = false;
+ toggleSidebar() {
+   this.isSidebarHidden = !this.isSidebarHidden;
+ }
++cancel() {
++  this.location.back();
++}
+ notifications: any[] = [];
+ sendNotification(eventDetails: any) {
+   //let notificationContent = ` ${eventDetails.descriptionEvent}`;
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.html b/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.html
+index 82cc8f5..239b8d6 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.html	
++++ b/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.html	
+@@ -1,185 +1,102 @@
+-<header id="header" class="header fixed-top d-flex align-items-center">
+-    <!-- Logo -->
+-    <div class="d-flex align-items-center justify-content-between">
+-        <a class="logo d-flex align-items-center">
+-            <img src="assets\png\gest.png">
+-            <span class="d-none d-lg-block">Gestion Event</span>
+-        </a>
+-        <i class="bi bi-list toggle-sidebar-btn" (click)="toggleSidebar()"></i>
+-    </div><!-- End Logo -->
+-    <!-- Search Bar -->
+-    <div class="search-bar">
+-        <form class="search-form d-flex align-items-center" method="POST" action="">
+-            <input type="text" name="query" placeholder="Search" title="Enter search keyword">
+-            <button type="submit" title="Search"><i class="bi bi-search"></i></button>
+-        </form>
+-    </div><!-- End Search Bar -->
+-    <!-- Navigation Icons -->
+-  <nav class="header-nav ms-auto">
+-    <ul class="d-flex align-items-center">
+-        <!-- Search Bar Toggle Icon -->
+-        <li class="nav-item d-block d-lg-none">
+-            <a class="nav-link nav-icon search-bar-toggle" href="#">
+-                <i class="bi bi-search"></i>
+-            </a>
+-        </li><!-- End Search Icon-->
+-      
+-            <!-- Notification Icon Dropdown -->
+-<nav class="nav-item dropdown">
+-  <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+-      <i class="bi bi-bell"></i>
+-      <span class="badge bg-primary badge-number">{{ notifications.length }}</span> <!-- Nombre de notifications -->
+-  </a><!-- End Notification Icon -->
+-  <!-- Notification Dropdown Menu -->
+-  <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
+-      
+-      @for (notification of notifications; track $index) {
+-          <li >
+-              <a class="dropdown-item notification-item" >
+-                  <div class="notification-content">
+-                      <!--span class="notification-text">{{ notification }}</span-->
+-                      <span class="notification-text"> {{notification}} </span>
+-                  </div>
+-              </a>
+-          </li>
+-      }
+- 
+-  </ul><!-- End Notification Dropdown Menu -->
+-</nav><!-- End Notification Nav -->
+-        <!-- Sign Out -->
+-        <li class="nav-item">
+-            <a class="nav-link" href="javascript:;" (click)="redirectToConnexion()">
+-                <i class="bi bi-box-arrow-right"></i>
+-                <span> Deconnexion  <br></span>
+-            </a>
+-        </li><!-- End Sign Out -->
+-    </ul><!-- End Profile Dropdown Items -->
+-  </nav><!-- End Navigation Icons -->
+-  
+-  </header><!-- End Header -->
+-  
+-  <!-- Sidebar -->
+-  <aside id="sidebar" class="sidebar" *ngIf="!isSidebarHidden">
+-    <ul class="sidebar-nav" id="sidebar-nav">
+-      <li class="nav-item">
+-        <a class="nav-link " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="/">
+-          <i class="bi bi-layout-text-window-reverse"></i><span>Calendrier</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="tables-nav" class="nav-content collapse show" data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/calendrier-m" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Vue Mensuelle</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a routerLink="/calendrier-j" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>To Do liste</span>
+-            </a>
+-          </li>
+-        </ul>
+-      </li><!-- End Tables Nav -->
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
+-          <i class="bi bi-journal-text"></i><span>Événements</span><i class="bi bi-chevron-down ms-auto"></i>
+-        </a>
+-        <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+-          <li>
+-            <a routerLink="/list-events" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Liste des Événements</span>
+-            </a>
+-          </li>
+-          <li>
+-            <a  routerLink="/create-event" href="javascript:;">
+-              <i class="bi bi-circle"></i><span>Création d'un Événement</span>
+-            </a>
+-          </li>
+-        </ul><!-- End Forms Nav -->
+-      </li><!-- End Sidebar Nav -->
+-      <li class="nav-heading">Utilisateur</li>
+-  
+-      <li class="nav-item">
+-        <a class="nav-link collapsed" href="javascript:;" routerLink="/profile">
+-          <i class="bi bi-person"></i>
+-          <span>Profile</span>
+-        </a>
+-      </li><!-- End Profile Page Nav -->
+-    </ul>
+-  </aside><!-- End Sidebar -->
+-  
+-  
+-  
++<app-shell pageTitle="Profil" [breadcrumbs]="[{label:'Utilisateur'},{label:'Paramètres du compte'}]">
+ 
+-    <!-- ======= Main Content ======= -->
+-    <main>
+-        <div  class="main"   [class]="isSidebarHidden?'expanded':''">
+-            <!-- Page Title -->
+-            <div class="pagetitle">
+-                <h1>Profile</h1>
+-                <nav>
+-                    <ol class="breadcrumb">
+-                        <li class="breadcrumb-item">Utilisateur</li>
+-                        <li class="breadcrumb-item active">Paramètres du Compte</li>
+-                    </ol>
+-                </nav>
+-            </div><!-- End Page Title -->
+-<main class="container">
+-    <!-- Options de modification du compte -->
+-    <div class="row">
+-        <div class="col-md-4">
+-            <div class="card">
+-                <div class="card-body">
+-                    <h5 class="card-title">Modification des paramètres du compte</h5>
+-                    <form id="updateUserForm" #editForm="ngForm" (ngSubmit)="miseAjourUtilisateur(editForm)">
+-                        <div class="form-group">
+-                            <label for="nom">Nom :</label>
+-                            <input ngModel type="text" class="form-control" id="nom" name="nom" placeholder="Nom de l'utilisateur">
+-                        </div>
+-                        <div class="form-group">
+-                            <label for="prenom">Prénom :</label>
+-                            <input ngModel type="text" class="form-control" id="prenom" name="prenom" placeholder="Prénom de l'utilisateur">
+-                        </div>
+-                        <div class="form-group mb-3">
+-                            <label for="email">Email :</label>
+-                            <input ngModel type="email" class="form-control" id="email" name="email" placeholder="email@utilisateur.com">
+-                        </div>
+-                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+-                    </form>
+-                </div>
+-            </div>
++  <div class="row g-4">
++    <div class="col-lg-4">
++      <div class="ge-card h-100">
++        <div class="ge-card-header">
++          <div class="ge-card-icon"><i class="bi bi-person"></i></div>
++          <div>
++            <h5 class="ge-card-title">Modification des paramètres du compte</h5>
++            <p class="ge-card-subtitle">Mettez à jour vos informations personnelles.</p>
++          </div>
+         </div>
+-        <div class="col-md-4">
+-            <div class="card">
+-                <div class="card-body">
+-                    <h5 class="card-title">Modification du mot de passe</h5>
+-                    <form id="updatePasswordForm" #editPwd="ngForm" (submit)="newPassword(editPwd)">
+-                        <div class="form-group">
+-                            <label for="ancienMotDePasse">Ancien mot de passe :</label>
+-                            <input ngModel required type="password" class="form-control" id="ancienMotDePasse" name="oldPass" placeholder="Ancien mot de passe">
+-                        </div>
+-                        <div class="form-group mb-3">
+-                            <label for="nouveauMotDePasse">Nouveau mot de passe :</label>
+-                            <input ngModel required type="password" class="form-control" id="nouveauMotDePasse" name="newPass" placeholder="Nouveau mot de passe">
+-                        </div>
+-                        <button [disabled]="editPwd.invalid" type="submit" class="btn btn-primary">Modifier le mot de passe</button>
+-                    </form>
+-                </div>
++        <form id="updateUserForm" #editForm="ngForm" (ngSubmit)="miseAjourUtilisateur(editForm)">
++          <div class="mb-3">
++            <label for="nom" class="ge-label">Nom :</label>
++            <div class="ge-input-group">
++              <i class="bi bi-person ge-input-icon"></i>
++              <input ngModel type="text" class="ge-form-control" id="nom" name="nom" placeholder="Nom de l'utilisateur">
+             </div>
+-        </div>
+-        <div class="col-md-4">
+-            <div class="card">
+-                <div class="card-body">
+-                    <h5 class="card-title">Suppression du compte</h5>
+-                    <form #deleteForm="ngForm" (ngSubmit)="deleteUser(deleteForm)">
+-                        <p>Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.</p>
+-                        <button type="submit" class="btn btn-danger">Supprimer le compte</button>
+-                    </form>
+-                </div>
++          </div>
++          <div class="mb-3">
++            <label for="prenom" class="ge-label">Prénom :</label>
++            <div class="ge-input-group">
++              <i class="bi bi-person ge-input-icon"></i>
++              <input ngModel type="text" class="ge-form-control" id="prenom" name="prenom" placeholder="Prénom de l'utilisateur">
++            </div>
++          </div>
++          <div class="mb-3">
++            <label for="email" class="ge-label">Email :</label>
++            <div class="ge-input-group">
++              <i class="bi bi-envelope ge-input-icon"></i>
++              <input ngModel type="email" class="ge-form-control" id="email" name="email" placeholder="email@utilisateur.com">
+             </div>
++          </div>
++          <button type="submit" class="ge-btn ge-btn-primary ge-btn-block">
++            <i class="bi bi-save"></i> Enregistrer les modifications
++          </button>
++        </form>
++      </div>
++    </div>
++
++    <div class="col-lg-4">
++      <div class="ge-card h-100">
++        <div class="ge-card-header">
++          <div class="ge-card-icon"><i class="bi bi-lock"></i></div>
++          <div>
++            <h5 class="ge-card-title">Modification du mot de passe</h5>
++            <p class="ge-card-subtitle">Changez votre mot de passe pour sécuriser votre compte.</p>
++          </div>
+         </div>
++        <form id="updatePasswordForm" #editPwd="ngForm" (submit)="newPassword(editPwd)">
++          <div class="mb-3">
++            <label for="ancienMotDePasse" class="ge-label">Ancien mot de passe :</label>
++            <div class="ge-input-group">
++              <i class="bi bi-lock ge-input-icon"></i>
++              <input ngModel required type="password" class="ge-form-control" id="ancienMotDePasse" name="oldPass" placeholder="Ancien mot de passe">
++            </div>
++          </div>
++          <div class="mb-3">
++            <label for="nouveauMotDePasse" class="ge-label">Nouveau mot de passe :</label>
++            <div class="ge-input-group">
++              <i class="bi bi-lock ge-input-icon"></i>
++              <input ngModel required type="password" class="ge-form-control" id="nouveauMotDePasse" name="newPass" placeholder="Nouveau mot de passe">
++            </div>
++          </div>
++          <div class="mb-3">
++            <label for="confirmMotDePasse" class="ge-label">Confirmer le nouveau mot de passe :</label>
++            <div class="ge-input-group">
++              <i class="bi bi-lock ge-input-icon"></i>
++              <input ngModel required type="password" class="ge-form-control" id="confirmMotDePasse" name="confirmPass" placeholder="Confirmer le nouveau mot de passe">
++            </div>
++          </div>
++          <button [disabled]="editPwd.invalid" type="submit" class="ge-btn ge-btn-primary ge-btn-block">
++            <i class="bi bi-key"></i> Modifier le mot de passe
++          </button>
++        </form>
++      </div>
+     </div>
+-</main>
+-<footer id="footer" class="footer"class="footer fixed-bottom">
+-    <div class="copyright">
+-        &copy; Copyright <strong><span>SMI(Société Le Monde Informatique)</span></strong>. Tous droits réservés
++
++    <div class="col-lg-4">
++      <div class="ge-card h-100">
++        <div class="ge-card-header">
++          <div class="ge-card-icon danger"><i class="bi bi-trash"></i></div>
++          <div>
++            <h5 class="ge-card-title">Suppression du compte</h5>
++            <p class="ge-card-subtitle">Cette action est définitive et entraîne la suppression irréversible de toutes vos données.</p>
++          </div>
++        </div>
++        <form #deleteForm="ngForm" (ngSubmit)="deleteUser(deleteForm)">
++          <div class="ge-alert-info mb-3" style="background: var(--ge-danger-bg); color: var(--ge-danger); border-color: #f3c6c6;">
++            <strong>Êtes-vous sûr de vouloir supprimer votre compte ?</strong>
++            <div class="small mt-1">Cette action est irréversible.</div>
++          </div>
++          <button type="submit" class="ge-btn ge-btn-danger ge-btn-block">
++            <i class="bi bi-trash"></i> Supprimer le compte
++          </button>
++        </form>
++      </div>
+     </div>
+-</footer>
++  </div>
++
++</app-shell>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.ts b/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.ts
+index b0a7dce..a03aeaa 100644
+--- a/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.ts	
++++ b/GESTION EVENT/gestion-event-angular/src/app/profile/profile.component.ts	
+@@ -3,11 +3,12 @@ import { UtilisateurService } from '../services/utilisateur.service';
+ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+ import { CommonModule, Location } from '@angular/common';
+ import { Router, RouterLink } from '@angular/router';
++import { ShellComponent } from '../shell/shell.component';
+ 
+ @Component({
+   selector: 'app-profile',
+   standalone: true,
+-  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink],
++  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink,ShellComponent],
+   templateUrl: './profile.component.html',
+   styleUrl: './profile.component.css'
+ })
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.css b/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.css
+new file mode 100644
+index 0000000..e69de29
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.html b/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.html
+new file mode 100644
+index 0000000..2850117
+--- /dev/null
++++ b/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.html	
+@@ -0,0 +1,93 @@
++<div class="ge-app">
++  <header class="ge-topbar">
++    <i class="bi bi-list ge-toggle-btn d-none d-xl-inline" (click)="toggleSidebar()"></i>
++    <a routerLink="/calendrier-j" class="ge-logo">
++      <span class="ge-logo-icon"><i class="bi bi-calendar2-check"></i></span>
++      Gestion <span class="accent">Event</span>
++    </a>
++
++    <div class="ge-search d-none d-md-block">
++      <input type="text" placeholder="Rechercher...">
++      <i class="bi bi-search"></i>
++    </div>
++
++    <div class="ge-topbar-actions">
++      <div class="ge-icon-btn" data-bs-toggle="dropdown">
++        <i class="bi bi-bell"></i>
++        <span class="ge-badge">{{ notifications.length }}</span>
++      </div>
++      <ul class="dropdown-menu dropdown-menu-end notifications">
++        @for (notification of notifications; track $index) {
++          <li><a class="dropdown-item notification-item"><span>{{ notification }}</span></a></li>
++        } @empty {
++          <li><span class="dropdown-item-text small text-muted">Aucune notification</span></li>
++        }
++      </ul>
++
++      <div class="ge-logout" (click)="redirectToConnexion()">
++        <i class="bi bi-box-arrow-right"></i>
++        <span class="d-none d-sm-inline">Déconnexion</span>
++      </div>
++    </div>
++  </header>
++
++  <div class="ge-body-wrap">
++    <aside class="ge-sidebar" [class.ge-hidden]="isSidebarHidden">
++      <div class="ge-nav-heading">Tableau de bord</div>
++      <ul class="ge-nav-list">
++        <li>
++          <a class="ge-nav-link" data-bs-toggle="collapse" href="#calendrierNav" aria-expanded="true">
++            <i class="bi bi-calendar3 ge-nav-icon"></i><span>Calendrier</span>
++            <i class="bi bi-chevron-down ge-chevron"></i>
++          </a>
++          <ul id="calendrierNav" class="ge-nav-children collapse show">
++            <li><a routerLink="/calendrier-m" routerLinkActive="active"><span class="dot"></span>Vue Mensuelle</a></li>
++            <li><a routerLink="/calendrier-j" routerLinkActive="active"><span class="dot"></span>To Do liste</a></li>
++          </ul>
++        </li>
++      </ul>
++
++      <div class="ge-nav-heading">Événements</div>
++      <ul class="ge-nav-list">
++        <li>
++          <a class="ge-nav-link" data-bs-toggle="collapse" href="#eventsNav" aria-expanded="true">
++            <i class="bi bi-journal-text ge-nav-icon"></i><span>Événements</span>
++            <i class="bi bi-chevron-down ge-chevron"></i>
++          </a>
++          <ul id="eventsNav" class="ge-nav-children collapse show">
++            <li><a routerLink="/list-events" routerLinkActive="active"><span class="dot"></span>Liste des événements</a></li>
++            <li><a routerLink="/create-event" routerLinkActive="active"><span class="dot"></span>Création d'un événement</a></li>
++          </ul>
++        </li>
++      </ul>
++
++      <div class="ge-nav-heading">Utilisateur</div>
++      <ul class="ge-nav-list">
++        <li>
++          <a class="ge-nav-link" routerLink="/profile" routerLinkActive="active">
++            <i class="bi bi-person ge-nav-icon"></i><span>Profil</span>
++          </a>
++        </li>
++      </ul>
++    </aside>
++
++    <main class="ge-content" [class.ge-full]="isSidebarHidden">
++      <div class="ge-page-title">{{ pageTitle }}</div>
++      <nav class="ge-breadcrumb" *ngIf="breadcrumbs?.length">
++        @for (crumb of breadcrumbs; track $index) {
++          @if (!$last) {
++            <span>{{ crumb.label }}</span><span class="sep">/</span>
++          } @else {
++            <span class="active">{{ crumb.label }}</span>
++          }
++        }
++      </nav>
++
++      <ng-content></ng-content>
++    </main>
++  </div>
++
++  <footer class="ge-footer">
++    &copy; Copyright <strong>SMI Société Le Monde Informatique</strong>. Tous droits réservés.
++  </footer>
++</div>
+diff --git a/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.ts b/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.ts
+new file mode 100644
+index 0000000..0424f44
+--- /dev/null
++++ b/GESTION EVENT/gestion-event-angular/src/app/shell/shell.component.ts	
+@@ -0,0 +1,45 @@
++import { Component, Input, OnDestroy, OnInit } from '@angular/core';
++import { CommonModule } from '@angular/common';
++import { Router, RouterLink, RouterLinkActive } from '@angular/router';
++import { Subscription } from 'rxjs';
++import { NotificationService } from '../services/notification.service';
++
++export interface Breadcrumb {
++  label: string;
++  link?: string;
++}
++
++@Component({
++  selector: 'app-shell',
++  standalone: true,
++  imports: [CommonModule, RouterLink, RouterLinkActive],
++  templateUrl: './shell.component.html',
++  styleUrl: './shell.component.css'
++})
++export class ShellComponent implements OnInit, OnDestroy {
++  @Input() pageTitle: string = '';
++  @Input() breadcrumbs: Breadcrumb[] = [];
++
++  isSidebarHidden = false;
++  notifications: string[] = [];
++  private sub?: Subscription;
++
++  constructor(private router: Router, private notificationService: NotificationService) {}
++
++  ngOnInit(): void {
++    this.sub = this.notificationService.notifications$.subscribe(n => this.notifications = n);
++  }
++
++  ngOnDestroy(): void {
++    this.sub?.unsubscribe();
++  }
++
++  toggleSidebar() {
++    this.isSidebarHidden = !this.isSidebarHidden;
++  }
++
++  redirectToConnexion() {
++    localStorage.removeItem('clientId');
++    this.router.navigateByUrl('connexion');
++  }
++}
+diff --git a/GESTION EVENT/gestion-event-angular/src/index.html b/GESTION EVENT/gestion-event-angular/src/index.html
+index c5bdbde..9903382 100644
+--- a/GESTION EVENT/gestion-event-angular/src/index.html	
++++ b/GESTION EVENT/gestion-event-angular/src/index.html	
+@@ -6,7 +6,8 @@
+   <base href="/">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <link rel="icon" type="image/x-icon" href="favicon.ico">
+-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
++  <link rel="preconnect" href="https://fonts.googleapis.com">
++  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+ </head>
+ <body class="mat-typography">
+diff --git a/GESTION EVENT/gestion-event-angular/src/styles.css b/GESTION EVENT/gestion-event-angular/src/styles.css
+index e607226..4805e11 100644
+--- a/GESTION EVENT/gestion-event-angular/src/styles.css	
++++ b/GESTION EVENT/gestion-event-angular/src/styles.css	
+@@ -1,1232 +1,678 @@
++/* ================================================================
++   Gestion Event — Design System
++   Palette & tokens inspired by the app's product screenshots.
++   ================================================================ */
+ 
+ :root {
+-    scroll-behavior: smooth;
+-  }
+-  
+-  body {
+-    font-family: "Open Sans", sans-serif;
+-    background: #f6f9ff;
+-    color: #444444;
+-  }
+-  
+-  a {
+-    color: #4154f1;
+-    text-decoration: none;
+-  }
+-  
+-  a:hover {
+-    color: #717ff5;
+-    text-decoration: none;
+-  }
+-  
+-  h1,
+-  h2,
+-  h3,
+-  h4,
+-  h5,
+-  h6 {
+-    font-family: "Nunito", sans-serif;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Main
+-  --------------------------------------------------------------*/
+-  #main {
+-    margin-top: 60px;
+-    padding: 20px 30px;
+-    transition: all 0.3s;
+-  }
+-  
+-  @media (max-width: 1199px) {
+-    #main {
+-      padding: 20px;
+-    }
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Page Title
+-  --------------------------------------------------------------*/
+-  .pagetitle {
+-    margin-bottom: 10px;
+-  }
+-  
+-  .pagetitle h1 {
+-    font-size: 24px;
+-    margin-bottom: 0;
+-    font-weight: 600;
+-    color: #012970;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Back to top button
+-  --------------------------------------------------------------*/
+-  .back-to-top {
+-    position: fixed;
+-    visibility: hidden;
+-    opacity: 0;
+-    right: 15px;
+-    bottom: 15px;
+-    z-index: 99999;
+-    background: #4154f1;
+-    width: 40px;
+-    height: 40px;
+-    border-radius: 4px;
+-    transition: all 0.4s;
+-  }
+-  
+-  .back-to-top i {
+-    font-size: 24px;
+-    color: #fff;
+-    line-height: 0;
+-  }
+-  
+-  .back-to-top:hover {
+-    background: #6776f4;
+-    color: #fff;
+-  }
+-  
+-  .back-to-top.active {
+-    visibility: visible;
+-    opacity: 1;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Override some default Bootstrap stylings
+-  --------------------------------------------------------------*/
+-  /* Dropdown menus */
+-  .dropdown-menu {
+-    border-radius: 4px;
+-    padding: 10px 0;
+-    animation-name: dropdown-animate;
+-    animation-duration: 0.2s;
+-    animation-fill-mode: both;
+-    border: 0;
+-    box-shadow: 0 5px 30px 0 rgba(82, 63, 105, 0.2);
+-  }
+-  
+-  .dropdown-menu .dropdown-header,
+-  .dropdown-menu .dropdown-footer {
+-    text-align: center;
+-    font-size: 15px;
+-    padding: 10px 25px;
+-  }
+-  
+-  .dropdown-menu .dropdown-footer a {
+-    color: #444444;
+-    text-decoration: underline;
+-  }
+-  
+-  .dropdown-menu .dropdown-footer a:hover {
+-    text-decoration: none;
+-  }
+-  
+-  .dropdown-menu .dropdown-divider {
+-    color: #a5c5fe;
+-    margin: 0;
+-  }
+-  
+-  .dropdown-menu .dropdown-item {
+-    font-size: 14px;
+-    padding: 10px 15px;
+-    transition: 0.3s;
+-  }
+-  
+-  .dropdown-menu .dropdown-item i {
+-    margin-right: 10px;
+-    font-size: 18px;
+-    line-height: 0;
+-  }
+-  
+-  .dropdown-menu .dropdown-item:hover {
+-    background-color: #f6f9ff;
+-  }
+-  
+-  @media (min-width: 768px) {
+-    .dropdown-menu-arrow::before {
+-      content: "";
+-      width: 13px;
+-      height: 13px;
+-      background: #fff;
+-      position: absolute;
+-      top: -7px;
+-      right: 20px;
+-      transform: rotate(45deg);
+-      border-top: 1px solid #eaedf1;
+-      border-left: 1px solid #eaedf1;
+-    }
+-  }
+-  
+-  @keyframes dropdown-animate {
+-    0% {
+-      opacity: 0;
+-    }
+-  
+-    100% {
+-      opacity: 1;
+-    }
+-  
+-    0% {
+-      opacity: 0;
+-    }
+-  }
+-  
+-  /* Light Backgrounds */
+-  .bg-primary-light {
+-    background-color: #cfe2ff;
+-    border-color: #cfe2ff;
+-  }
+-  
+-  .bg-secondary-light {
+-    background-color: #e2e3e5;
+-    border-color: #e2e3e5;
+-  }
+-  
+-  .bg-success-light {
+-    background-color: #d1e7dd;
+-    border-color: #d1e7dd;
+-  }
+-  
+-  .bg-danger-light {
+-    background-color: #f8d7da;
+-    border-color: #f8d7da;
+-  }
+-  
+-  .bg-warning-light {
+-    background-color: #fff3cd;
+-    border-color: #fff3cd;
+-  }
+-  
+-  .bg-info-light {
+-    background-color: #cff4fc;
+-    border-color: #cff4fc;
+-  }
+-  
+-  .bg-dark-light {
+-    background-color: #d3d3d4;
+-    border-color: #d3d3d4;
+-  }
+-  
+-  /* Card */
+-  .card {
+-    margin-bottom: 30px;
+-    border: none;
+-    border-radius: 5px;
+-    box-shadow: 0px 0 30px rgba(1, 41, 112, 0.1);
+-  }
+-  
+-  .card-header,
+-  .card-footer {
+-    border-color: #ebeef4;
+-    background-color: #fff;
+-    color: #798eb3;
+-    padding: 15px;
+-  }
+-  
+-  .card-title {
+-    padding: 20px 0 15px 0;
+-    font-size: 18px;
+-    font-weight: 500;
+-    color: #012970;
+-    font-family: "Poppins", sans-serif;
+-  }
+-  
+-  .card-title span {
+-    color: #899bbd;
+-    font-size: 14px;
+-    font-weight: 400;
+-  }
+-  
+-  .card-body {
+-    padding: 0 20px 20px 20px;
+-  }
+-  
+-  .card-img-overlay {
+-    background-color: rgba(255, 255, 255, 0.6);
+-  }
+-  
+-  /* Alerts */
+-  .alert-heading {
+-    font-weight: 500;
+-    font-family: "Poppins", sans-serif;
+-    font-size: 20px;
+-  }
+-  
+-  /* Close Button */
+-  .btn-close {
+-    background-size: 25%;
+-  }
+-  
+-  .btn-close:focus {
+-    outline: 0;
+-    box-shadow: none;
+-  }
+-  
+-  /* Accordion */
+-  .accordion-item {
+-    border: 1px solid #ebeef4;
+-  }
+-  
+-  .accordion-button:focus {
+-    outline: 0;
+-    box-shadow: none;
+-  }
+-  
+-  .accordion-button:not(.collapsed) {
+-    color: #012970;
+-    background-color: #f6f9ff;
+-  }
+-  
+-  .accordion-flush .accordion-button {
+-    padding: 15px 0;
+-    background: none;
+-    border: 0;
+-  }
+-  
+-  .accordion-flush .accordion-button:not(.collapsed) {
+-    box-shadow: none;
+-    color: #4154f1;
+-  }
+-  
+-  .accordion-flush .accordion-body {
+-    padding: 0 0 15px 0;
+-    color: #3e4f6f;
+-    font-size: 15px;
+-  }
+-  
+-  /* Breadcrumbs */
+-  .breadcrumb {
+-    font-size: 14px;
+-    font-family: "Nunito", sans-serif;
+-    color: #899bbd;
+-    font-weight: 600;
+-  }
+-  
+-  .breadcrumb a {
+-    color: #899bbd;
+-    transition: 0.3s;
+-  }
+-  
+-  .breadcrumb a:hover {
+-    color: #51678f;
+-  }
+-  
+-  .breadcrumb .breadcrumb-item::before {
+-    color: #899bbd;
+-  }
+-  
+-  .breadcrumb .active {
+-    color: #51678f;
+-    font-weight: 600;
+-  }
+-  
+-  /* Bordered Tabs */
+-  .nav-tabs-bordered {
+-    border-bottom: 2px solid #ebeef4;
+-  }
+-  
+-  .nav-tabs-bordered .nav-link {
+-    margin-bottom: -2px;
+-    border: none;
+-    color: #2c384e;
+-  }
+-  
+-  .nav-tabs-bordered .nav-link:hover,
+-  .nav-tabs-bordered .nav-link:focus {
+-    color: #4154f1;
+-  }
+-  
+-  .nav-tabs-bordered .nav-link.active {
+-    background-color: #fff;
+-    color: #4154f1;
+-    border-bottom: 2px solid #4154f1;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Header
+-  --------------------------------------------------------------*/
+-  .logo {
+-    line-height: 1;
+-  }
+-  
+-  @media (min-width: 1200px) {
+-    .logo {
+-      width: 280px;
+-    }
+-  }
+-  
+-  .logo img {
+-    max-height: 26px;
+-    margin-right: 6px;
+-  }
+-  
+-  .logo span {
+-    font-size: 26px;
+-    font-weight: 700;
+-    color: #012970;
+-    font-family: "Nunito", sans-serif;
+-  }
+-  
+-  .header {
+-    transition: all 0.5s;
+-    z-index: 997;
+-    height: 60px;
+-    box-shadow: 0px 2px 20px rgba(1, 41, 112, 0.1);
+-    background-color: #fff;
+-    padding-left: 20px;
+-    /* Toggle Sidebar Button */
+-    /* Search Bar */
+-  }
+-  
+-  .header .toggle-sidebar-btn {
+-    font-size: 32px;
+-    padding-left: 10px;
+-    cursor: pointer;
+-    color: #012970;
+-  }
+-  
+-  .header .search-bar {
+-    min-width: 360px;
+-    padding: 0 20px;
+-  }
+-  
+-  @media (max-width: 1199px) {
+-    .header .search-bar {
+-      position: fixed;
+-      top: 50px;
+-      left: 0;
+-      right: 0;
+-      padding: 20px;
+-      box-shadow: 0px 0px 15px 0px rgba(1, 41, 112, 0.1);
+-      background: white;
+-      z-index: 9999;
+-      transition: 0.3s;
+-      visibility: hidden;
+-      opacity: 0;
+-    }
+-  
+-    .header .search-bar-show {
+-      top: 60px;
+-      visibility: visible;
+-      opacity: 1;
+-    }
+-  }
+-  
+-  .header .search-form {
+-    width: 100%;
+-  }
+-  
+-  .header .search-form input {
+-    border: 0;
+-    font-size: 14px;
+-    color: #012970;
+-    border: 1px solid rgba(1, 41, 112, 0.2);
+-    padding: 7px 38px 7px 8px;
+-    border-radius: 3px;
+-    transition: 0.3s;
+-    width: 100%;
+-  }
+-  
+-  .header .search-form input:focus,
+-  .header .search-form input:hover {
+-    outline: none;
+-    box-shadow: 0 0 10px 0 rgba(1, 41, 112, 0.15);
+-    border: 1px solid rgba(1, 41, 112, 0.3);
+-  }
+-  
+-  .header .search-form button {
+-    border: 0;
+-    padding: 0;
+-    margin-left: -30px;
+-    background: none;
+-  }
+-  
+-  .header .search-form button i {
+-    color: #012970;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Header Nav
+-  --------------------------------------------------------------*/
+-  .header-nav ul {
+-    list-style: none;
+-  }
+-  
+-  .header-nav>ul {
+-    margin: 0;
+-    padding: 0;
+-  }
+-  
+-  .header-nav .nav-icon {
+-    font-size: 22px;
+-    color: #012970;
+-    margin-right: 25px;
+-    position: relative;
+-  }
+-  
+-  .header-nav .nav-profile {
+-    color: #012970;
+-  }
+-  
+-  .header-nav .nav-profile img {
+-    max-height: 36px;
+-  }
+-  
+-  .header-nav .nav-profile span {
+-    font-size: 14px;
+-    font-weight: 600;
+-  }
+-  
+-  .header-nav .badge-number {
+-    position: absolute;
+-    inset: -2px -5px auto auto;
+-    font-weight: normal;
+-    font-size: 12px;
+-    padding: 3px 6px;
+-  }
+-  
+-  .header-nav .notifications {
+-    inset: 8px -15px auto auto !important;
+-  }
+-  
+-  .header-nav .notifications .notification-item {
+-    display: flex;
+-    align-items: center;
+-    padding: 15px 10px;
+-    transition: 0.3s;
+-  }
+-  
+-  .header-nav .notifications .notification-item i {
+-    margin: 0 20px 0 10px;
+-    font-size: 24px;
+-  }
+-  
+-  .header-nav .notifications .notification-item h4 {
+-    font-size: 16px;
+-    font-weight: 600;
+-    margin-bottom: 5px;
+-  }
+-  
+-  .header-nav .notifications .notification-item p {
+-    font-size: 13px;
+-    margin-bottom: 3px;
+-    color: #919191;
+-  }
+-  
+-  .header-nav .notifications .notification-item:hover {
+-    background-color: #f6f9ff;
+-  }
+-  
+-  .header-nav .messages {
+-    inset: 8px -15px auto auto !important;
+-  }
+-  
+-  .header-nav .messages .message-item {
+-    padding: 15px 10px;
+-    transition: 0.3s;
+-  }
+-  
+-  .header-nav .messages .message-item a {
+-    display: flex;
+-  }
+-  
+-  .header-nav .messages .message-item img {
+-    margin: 0 20px 0 10px;
+-    max-height: 40px;
+-  }
+-  
+-  .header-nav .messages .message-item h4 {
+-    font-size: 16px;
+-    font-weight: 600;
+-    margin-bottom: 5px;
+-    color: #444444;
+-  }
+-  
+-  .header-nav .messages .message-item p {
+-    font-size: 13px;
+-    margin-bottom: 3px;
+-    color: #919191;
+-  }
+-  
+-  .header-nav .messages .message-item:hover {
+-    background-color: #f6f9ff;
+-  }
+-  
+-  .header-nav .profile {
+-    min-width: 240px;
+-    padding-bottom: 0;
+-    top: 8px !important;
+-  }
+-  
+-  .header-nav .profile .dropdown-header h6 {
+-    font-size: 18px;
+-    margin-bottom: 0;
+-    font-weight: 600;
+-    color: #444444;
+-  }
+-  
+-  .header-nav .profile .dropdown-header span {
+-    font-size: 14px;
+-  }
+-  
+-  .header-nav .profile .dropdown-item {
+-    font-size: 14px;
+-    padding: 10px 15px;
+-    transition: 0.3s;
+-  }
+-  
+-  .header-nav .profile .dropdown-item i {
+-    margin-right: 10px;
+-    font-size: 18px;
+-    line-height: 0;
+-  }
+-  
+-  .header-nav .profile .dropdown-item:hover {
+-    background-color: #f6f9ff;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Sidebar
+-  --------------------------------------------------------------*/
+-  .sidebar {
+-    position: fixed;
+-    top: 60px;
+-    left: 0;
+-    bottom: 0;
+-    width: 300px;
+-    z-index: 996;
+-    transition: all 0.3s;
+-    padding: 20px;
+-    overflow-y: auto;
+-    scrollbar-width: thin;
+-    scrollbar-color: #aab7cf transparent;
+-    box-shadow: 0px 0px 20px rgba(1, 41, 112, 0.1);
+-    background-color: #fff;
+-  }
+-  
+-  @media (max-width: 1199px) {
+-    .sidebar {
+-      left: -300px;
+-    }
+-  }
+-  
+-  .sidebar::-webkit-scrollbar {
+-    width: 5px;
+-    height: 8px;
+-    background-color: #fff;
+-  }
+-  
+-  .sidebar::-webkit-scrollbar-thumb {
+-    background-color: #aab7cf;
+-  }
+-  
+-  @media (min-width: 1200px) {
+-  
+-    #main,
+-    #footer {
+-      margin-left: 300px;
+-    }
+-  }
+-  
+-  @media (max-width: 1199px) {
+-    .toggle-sidebar .sidebar {
+-      left: 0;
+-    }
+-  }
+-  
+-  @media (min-width: 1200px) {
+-  
+-    .toggle-sidebar #main,
+-    .toggle-sidebar #footer {
+-      margin-left: 0;
+-    }
+-  
+-    .toggle-sidebar .sidebar {
+-      left: -300px;
+-    }
+-  }
+-  
+-  .sidebar-nav {
+-    padding: 0;
+-    margin: 0;
+-    list-style: none;
+-  }
+-  
+-  .sidebar-nav li {
+-    padding: 0;
+-    margin: 0;
+-    list-style: none;
+-  }
+-  
+-  .sidebar-nav .nav-item {
+-    margin-bottom: 5px;
+-  }
+-  
+-  .sidebar-nav .nav-heading {
+-    font-size: 11px;
+-    text-transform: uppercase;
+-    color: #899bbd;
+-    font-weight: 600;
+-    margin: 10px 0 5px 15px;
+-  }
+-  
+-  .sidebar-nav .nav-link {
+-    display: flex;
+-    align-items: center;
+-    font-size: 15px;
+-    font-weight: 600;
+-    color: #4154f1;
+-    transition: 0.3;
+-    background: #f6f9ff;
+-    padding: 10px 15px;
+-    border-radius: 4px;
+-  }
+-  
+-  .sidebar-nav .nav-link i {
+-    font-size: 16px;
+-    margin-right: 10px;
+-    color: #4154f1;
+-  }
+-  
+-  .sidebar-nav .nav-link.collapsed {
+-    color: #012970;
+-    background: #fff;
+-  }
+-  
+-  .sidebar-nav .nav-link.collapsed i {
+-    color: #899bbd;
+-  }
+-  
+-  .sidebar-nav .nav-link:hover {
+-    color: #4154f1;
+-    background: #f6f9ff;
+-  }
+-  
+-  .sidebar-nav .nav-link:hover i {
+-    color: #4154f1;
+-  }
+-  
+-  .sidebar-nav .nav-link .bi-chevron-down {
+-    margin-right: 0;
+-    transition: transform 0.2s ease-in-out;
+-  }
+-  
+-  .sidebar-nav .nav-link:not(.collapsed) .bi-chevron-down {
+-    transform: rotate(180deg);
+-  }
+-  
+-  .sidebar-nav .nav-content {
+-    padding: 5px 0 0 0;
+-    margin: 0;
+-    list-style: none;
+-  }
+-  
+-  .sidebar-nav .nav-content a {
+-    display: flex;
+-    align-items: center;
+-    font-size: 14px;
+-    font-weight: 600;
+-    color: #012970;
+-    transition: 0.3;
+-    padding: 10px 0 10px 40px;
+-    transition: 0.3s;
+-  }
+-  
+-  .sidebar-nav .nav-content a i {
+-    font-size: 6px;
+-    margin-right: 8px;
+-    line-height: 0;
+-    border-radius: 50%;
+-  }
+-  
+-  .sidebar-nav .nav-content a:hover,
+-  .sidebar-nav .nav-content a.active {
+-    color: #4154f1;
+-  }
+-  
+-  .sidebar-nav .nav-content a.active i {
+-    background-color: #4154f1;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Dashboard
+-  --------------------------------------------------------------*/
+-  /* Filter dropdown */
+-  .dashboard .filter {
+-    position: absolute;
+-    right: 0px;
+-    top: 15px;
+-  }
+-  
+-  .dashboard .filter .icon {
+-    color: #aab7cf;
+-    padding-right: 20px;
+-    padding-bottom: 5px;
+-    transition: 0.3s;
+-    font-size: 16px;
+-  }
+-  
+-  .dashboard .filter .icon:hover,
+-  .dashboard .filter .icon:focus {
+-    color: #4154f1;
+-  }
+-  
+-  .dashboard .filter .dropdown-header {
+-    padding: 8px 15px;
+-  }
+-  
+-  .dashboard .filter .dropdown-header h6 {
+-    text-transform: uppercase;
+-    font-size: 14px;
+-    font-weight: 600;
+-    letter-spacing: 1px;
+-    color: #aab7cf;
+-    margin-bottom: 0;
+-    padding: 0;
+-  }
+-  
+-  .dashboard .filter .dropdown-item {
+-    padding: 8px 15px;
+-  }
+-  
+-  /* Info Cards */
+-  .dashboard .info-card {
+-    padding-bottom: 10px;
+-  }
+-  
+-  .dashboard .info-card h6 {
+-    font-size: 28px;
+-    color: #012970;
+-    font-weight: 700;
+-    margin: 0;
+-    padding: 0;
+-  }
+-  
+-  .dashboard .card-icon {
+-    font-size: 32px;
+-    line-height: 0;
+-    width: 64px;
+-    height: 64px;
+-    flex-shrink: 0;
+-    flex-grow: 0;
+-  }
+-  
+-  .dashboard .sales-card .card-icon {
+-    color: #4154f1;
+-    background: #f6f6fe;
+-  }
+-  
+-  .dashboard .revenue-card .card-icon {
+-    color: #2eca6a;
+-    background: #e0f8e9;
+-  }
+-  
+-  .dashboard .customers-card .card-icon {
+-    color: #ff771d;
+-    background: #ffecdf;
+-  }
+-  
+-  /* Activity */
+-  .dashboard .activity {
+-    font-size: 14px;
+-  }
+-  
+-  .dashboard .activity .activity-item .activite-label {
+-    color: #888;
+-    position: relative;
+-    flex-shrink: 0;
+-    flex-grow: 0;
+-    min-width: 64px;
+-  }
+-  
+-  .dashboard .activity .activity-item .activite-label::before {
+-    content: "";
+-    position: absolute;
+-    right: -11px;
+-    width: 4px;
+-    top: 0;
+-    bottom: 0;
+-    background-color: #eceefe;
+-  }
+-  
+-  .dashboard .activity .activity-item .activity-badge {
+-    margin-top: 3px;
+-    z-index: 1;
+-    font-size: 11px;
+-    line-height: 0;
+-    border-radius: 50%;
+-    flex-shrink: 0;
+-    border: 3px solid #fff;
+-    flex-grow: 0;
+-  }
+-  
+-  .dashboard .activity .activity-item .activity-content {
+-    padding-left: 10px;
+-    padding-bottom: 20px;
+-  }
+-  
+-  .dashboard .activity .activity-item:first-child .activite-label::before {
+-    top: 5px;
+-  }
+-  
+-  .dashboard .activity .activity-item:last-child .activity-content {
+-    padding-bottom: 0;
+-  }
+-  
+-  /* News & Updates */
+-  .dashboard .news .post-item+.post-item {
+-    margin-top: 15px;
+-  }
+-  
+-  .dashboard .news img {
+-    width: 80px;
+-    float: left;
+-    border-radius: 5px;
+-  }
+-  
+-  .dashboard .news h4 {
+-    font-size: 15px;
+-    margin-left: 95px;
+-    font-weight: bold;
+-    margin-bottom: 5px;
+-  }
+-  
+-  .dashboard .news h4 a {
+-    color: #012970;
+-    transition: 0.3s;
+-  }
+-  
+-  .dashboard .news h4 a:hover {
+-    color: #4154f1;
+-  }
+-  
+-  .dashboard .news p {
+-    font-size: 14px;
+-    color: #777777;
+-    margin-left: 95px;
+-  }
+-  
+-  /* Recent Sales */
+-  .dashboard .recent-sales {
+-    font-size: 14px;
+-  }
+-  
+-  .dashboard .recent-sales .table thead {
+-    background: #f6f6fe;
+-  }
+-  
+-  .dashboard .recent-sales .table thead th {
+-    border: 0;
+-  }
+-  
+-  .dashboard .recent-sales .dataTable-top {
+-    padding: 0 0 10px 0;
+-  }
+-  
+-  .dashboard .recent-sales .dataTable-bottom {
+-    padding: 10px 0 0 0;
+-  }
+-  
+-  /* Top Selling */
+-  .dashboard .top-selling {
+-    font-size: 14px;
+-  }
+-  
+-  .dashboard .top-selling .table thead {
+-    background: #f6f6fe;
+-  }
+-  
+-  .dashboard .top-selling .table thead th {
+-    border: 0;
+-  }
+-  
+-  .dashboard .top-selling .table tbody td {
+-    vertical-align: middle;
+-  }
+-  
+-  .dashboard .top-selling img {
+-    border-radius: 5px;
+-    max-width: 60px;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Icons list page
+-  --------------------------------------------------------------*/
+-  .iconslist {
+-    display: grid;
+-    max-width: 100%;
+-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+-    gap: 1.25rem;
+-    padding-top: 15px;
+-  }
+-  
+-  .iconslist .icon {
+-    background-color: #fff;
+-    border-radius: 0.25rem;
+-    text-align: center;
+-    color: #012970;
+-    padding: 15px 0;
+-  }
+-  
+-  .iconslist i {
+-    margin: 0.25rem;
+-    font-size: 2.5rem;
+-  }
+-  
+-  .iconslist .label {
+-    font-family: var(--bs-font-monospace);
+-    display: inline-block;
+-    width: 100%;
+-    overflow: hidden;
+-    padding: 0.25rem;
+-    font-size: 12px;
+-    text-overflow: ellipsis;
+-    white-space: nowrap;
+-    color: #666;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Profie Page
+-  --------------------------------------------------------------*/
+-  .profile .profile-card img {
+-    max-width: 120px;
+-  }
+-  
+-  .profile .profile-card h2 {
+-    font-size: 24px;
+-    font-weight: 700;
+-    color: #2c384e;
+-    margin: 10px 0 0 0;
+-  }
+-  
+-  .profile .profile-card h3 {
+-    font-size: 18px;
+-  }
+-  
+-  .profile .profile-card .social-links a {
+-    font-size: 20px;
+-    display: inline-block;
+-    color: rgba(1, 41, 112, 0.5);
+-    line-height: 0;
+-    margin-right: 10px;
+-    transition: 0.3s;
+-  }
+-  
+-  .profile .profile-card .social-links a:hover {
+-    color: #012970;
+-  }
+-  
+-  .profile .profile-overview .row {
+-    margin-bottom: 20px;
+-    font-size: 15px;
+-  }
+-  
+-  .profile .profile-overview .card-title {
+-    color: #012970;
+-  }
+-  
+-  .profile .profile-overview .label {
+-    font-weight: 600;
+-    color: rgba(1, 41, 112, 0.6);
+-  }
+-  
+-  .profile .profile-edit label {
+-    font-weight: 600;
+-    color: rgba(1, 41, 112, 0.6);
+-  }
+-  
+-  .profile .profile-edit img {
+-    max-width: 120px;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # F.A.Q Page
+-  --------------------------------------------------------------*/
+-  .faq .basic h6 {
+-    font-size: 18px;
+-    font-weight: 600;
+-    color: #4154f1;
+-  }
+-  
+-  .faq .basic p {
+-    color: #6980aa;
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Contact
+-  --------------------------------------------------------------*/
+-  .contact .info-box {
+-    padding: 28px 30px;
+-  }
+-  
+-  .contact .info-box i {
+-    font-size: 38px;
+-    line-height: 0;
+-    color: #4154f1;
+-  }
+-  
+-  .contact .info-box h3 {
+-    font-size: 20px;
+-    color: #012970;
+-    font-weight: 700;
+-    margin: 20px 0 10px 0;
+-  }
+-  
+-  .contact .info-box p {
+-    padding: 0;
+-    line-height: 24px;
+-    font-size: 14px;
+-    margin-bottom: 0;
+-  }
+-  
+-  .contact .php-email-form .error-message {
+-    display: none;
+-    color: #fff;
+-    background: #ed3c0d;
+-    text-align: left;
+-    padding: 15px;
+-    margin-bottom: 24px;
+-    font-weight: 600;
+-  }
+-  
+-  .contact .php-email-form .sent-message {
+-    display: none;
+-    color: #fff;
+-    background: #18d26e;
+-    text-align: center;
+-    padding: 15px;
+-    margin-bottom: 24px;
+-    font-weight: 600;
+-  }
+-  
+-  .contact .php-email-form .loading {
+-    display: none;
+-    background: #fff;
+-    text-align: center;
+-    padding: 15px;
+-    margin-bottom: 24px;
+-  }
+-  
+-  .contact .php-email-form .loading:before {
+-    content: "";
+-    display: inline-block;
+-    border-radius: 50%;
+-    width: 24px;
+-    height: 24px;
+-    margin: 0 10px -6px 0;
+-    border: 3px solid #18d26e;
+-    border-top-color: #eee;
+-    animation: animate-loading 1s linear infinite;
+-  }
+-  
+-  .contact .php-email-form input,
+-  .contact .php-email-form textarea {
+-    border-radius: 0;
+-    box-shadow: none;
+-    font-size: 14px;
+-    border-radius: 0;
+-  }
+-  
+-  .contact .php-email-form input:focus,
+-  .contact .php-email-form textarea:focus {
+-    border-color: #4154f1;
+-  }
+-  
+-  .contact .php-email-form input {
+-    padding: 10px 15px;
+-  }
+-  
+-  .contact .php-email-form textarea {
+-    padding: 12px 15px;
+-  }
+-  
+-  .contact .php-email-form button[type=submit] {
+-    background: #4154f1;
+-    border: 0;
+-    padding: 10px 30px;
+-    color: #fff;
+-    transition: 0.4s;
+-    border-radius: 4px;
+-  }
+-  
+-  .contact .php-email-form button[type=submit]:hover {
+-    background: #5969f3;
+-  }
+-  
+-  @keyframes animate-loading {
+-    0% {
+-      transform: rotate(0deg);
+-    }
+-  
+-    100% {
+-      transform: rotate(360deg);
+-    }
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Error 404
+-  --------------------------------------------------------------*/
+-  .error-404 {
+-    padding: 30px;
+-  }
+-  
+-  .error-404 h1 {
+-    font-size: 180px;
+-    font-weight: 700;
+-    color: #4154f1;
+-    margin-bottom: 0;
+-    line-height: 150px;
+-  }
+-  
+-  .error-404 h2 {
+-    font-size: 24px;
+-    font-weight: 700;
+-    color: #012970;
+-    margin-bottom: 30px;
+-  }
+-  
+-  .error-404 .btn {
+-    background: #51678f;
+-    color: #fff;
+-    padding: 8px 30px;
+-  }
+-  
+-  .error-404 .btn:hover {
+-    background: #3e4f6f;
+-  }
+-  
+-  @media (min-width: 992px) {
+-    .error-404 img {
+-      max-width: 50%;
+-    }
+-  }
+-  
+-  /*--------------------------------------------------------------
+-  # Footer
+-  --------------------------------------------------------------*/
+-  .footer {
+-    padding: 20px 0;
+-    font-size: 14px;
+-    transition: all 0.3s;
+-    border-top: 1px solid #cddfff;
+-  }
+-  
+-  .footer .copyright {
+-    text-align: center;
+-    color: #012970;
+-  }
+-  
+-  .footer .credits {
+-    padding-top: 5px;
+-    text-align: center;
+-    font-size: 13px;
+-    color: #012970;
+-  }
+-
+-/* Dans le fichier CSS de votre composant ou directement dans votre composant */
+-  .dialog-container {
+-    width: 350px; /* Définissez la largeur de votre boîte de dialogue */
+-    margin: auto; /* Ceci centre horizontalement votre boîte de dialogue */
+-    top: 50%; /* Placez la boîte de dialogue à 50% de la hauteur de la fenêtre */
+-    left: 50%; /* Placez la boîte de dialogue à 50% de la largeur de la fenêtre */
+-    transform: translate(10%, -50rem);
+-  }
++  --ge-primary: #2f6bf1;
++  --ge-primary-dark: #1e4fd6;
++  --ge-primary-light: #eaf1ff;
++  --ge-navy: #0f1c3f;
++  --ge-text: #1f2937;
++  --ge-text-muted: #6b7280;
++  --ge-border: #e6e9f2;
++  --ge-bg: #f4f7fd;
++  --ge-success: #16a34a;
++  --ge-success-bg: #e8f8ee;
++  --ge-warning: #d97706;
++  --ge-warning-bg: #fff4e0;
++  --ge-danger: #dc2626;
++  --ge-danger-bg: #fdecec;
++  --ge-radius: 14px;
++  --ge-radius-sm: 10px;
++  --ge-shadow: 0 8px 30px rgba(15, 28, 63, 0.07);
++  --ge-shadow-sm: 0 2px 10px rgba(15, 28, 63, 0.05);
++  scroll-behavior: smooth;
++}
++
++* { box-sizing: border-box; }
++
++body {
++  font-family: "Inter", "Open Sans", sans-serif;
++  background: var(--ge-bg);
++  color: var(--ge-text);
++}
++
++a { color: var(--ge-primary); text-decoration: none; }
++a:hover { color: var(--ge-primary-dark); }
++
++h1, h2, h3, h4, h5, h6 { font-family: "Inter", sans-serif; color: var(--ge-navy); }
++
++/* ---------------------------------------------------------------
++   Top bar
++   --------------------------------------------------------------- */
++.ge-topbar {
++  height: 68px;
++  background: #fff;
++  border-bottom: 1px solid var(--ge-border);
++  box-shadow: 0 2px 12px rgba(15, 28, 63, 0.04);
++  display: flex;
++  align-items: center;
++  padding: 0 24px;
++  z-index: 997;
++}
++
++.ge-logo {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  font-weight: 700;
++  font-size: 21px;
++  color: var(--ge-navy);
++  white-space: nowrap;
++}
++
++.ge-logo .ge-logo-icon {
++  width: 38px;
++  height: 38px;
++  border-radius: 10px;
++  background: var(--ge-primary-light);
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  color: var(--ge-primary);
++  font-size: 18px;
++  flex-shrink: 0;
++}
++
++.ge-logo span.accent { color: var(--ge-primary); }
++
++.ge-toggle-btn {
++  font-size: 24px;
++  color: var(--ge-navy);
++  cursor: pointer;
++  margin-left: 16px;
++  margin-right: 8px;
++}
++
++.ge-search {
++  flex: 1;
++  max-width: 420px;
++  margin-left: 24px;
++  position: relative;
++}
++
++.ge-search input {
++  width: 100%;
++  border: 1px solid var(--ge-border);
++  background: var(--ge-bg);
++  border-radius: 10px;
++  padding: 9px 40px 9px 16px;
++  font-size: 14px;
++  color: var(--ge-text);
++  outline: none;
++  transition: 0.2s;
++}
++
++.ge-search input:focus {
++  border-color: var(--ge-primary);
++  background: #fff;
++  box-shadow: 0 0 0 3px rgba(47, 107, 241, 0.12);
++}
++
++.ge-search i {
++  position: absolute;
++  right: 14px;
++  top: 50%;
++  transform: translateY(-50%);
++  color: var(--ge-text-muted);
++  font-size: 15px;
++}
++
++.ge-topbar-actions {
++  margin-left: auto;
++  display: flex;
++  align-items: center;
++  gap: 6px;
++}
++
++.ge-icon-btn {
++  position: relative;
++  width: 40px;
++  height: 40px;
++  border-radius: 10px;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  color: var(--ge-navy);
++  font-size: 19px;
++  cursor: pointer;
++  transition: 0.2s;
++}
++
++.ge-icon-btn:hover { background: var(--ge-bg); color: var(--ge-primary); }
++
++.ge-icon-btn .ge-badge {
++  position: absolute;
++  top: 2px;
++  right: 2px;
++  background: var(--ge-primary);
++  color: #fff;
++  font-size: 10px;
++  font-weight: 700;
++  min-width: 16px;
++  height: 16px;
++  border-radius: 999px;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 0 3px;
++}
++
++.ge-logout {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++  color: var(--ge-navy);
++  font-weight: 600;
++  font-size: 14px;
++  padding: 8px 12px;
++  border-radius: 10px;
++  cursor: pointer;
++  transition: 0.2s;
++  white-space: nowrap;
++}
++
++.ge-logout:hover { background: var(--ge-bg); color: var(--ge-primary); }
++
++/* ---------------------------------------------------------------
++   Sidebar
++   --------------------------------------------------------------- */
++.ge-sidebar {
++  position: fixed;
++  top: 68px;
++  left: 0;
++  bottom: 0;
++  width: 264px;
++  background: #fff;
++  border-right: 1px solid var(--ge-border);
++  padding: 22px 14px;
++  overflow-y: auto;
++  z-index: 996;
++  transition: 0.3s;
++}
++
++.ge-sidebar.ge-hidden { left: -264px; }
++
++.ge-nav-heading {
++  font-size: 11px;
++  text-transform: uppercase;
++  letter-spacing: 0.06em;
++  color: var(--ge-text-muted);
++  font-weight: 700;
++  margin: 18px 10px 8px;
++}
++
++.ge-nav-heading:first-child { margin-top: 4px; }
++
++.ge-nav-list { list-style: none; margin: 0; padding: 0; }
++
++.ge-nav-link {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  padding: 10px 12px;
++  border-radius: 10px;
++  font-size: 14.5px;
++  font-weight: 600;
++  color: var(--ge-navy);
++  cursor: pointer;
++  transition: 0.2s;
++}
++
++.ge-nav-link i.ge-nav-icon { font-size: 17px; color: var(--ge-text-muted); }
++.ge-nav-link .ge-chevron { margin-left: auto; font-size: 13px; transition: transform 0.2s; color: var(--ge-text-muted); }
++.ge-nav-link[aria-expanded="true"] .ge-chevron { transform: rotate(180deg); }
++
++.ge-nav-link:hover { background: var(--ge-primary-light); color: var(--ge-primary); }
++.ge-nav-link:hover i.ge-nav-icon { color: var(--ge-primary); }
++
++.ge-nav-children { list-style: none; margin: 2px 0 6px; padding-left: 30px; }
++
++.ge-nav-children a {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  font-size: 13.5px;
++  font-weight: 600;
++  color: var(--ge-text-muted);
++  padding: 8px 6px;
++  border-radius: 8px;
++  transition: 0.2s;
++}
++
++.ge-nav-children a .dot {
++  width: 6px; height: 6px; border-radius: 50%;
++  background: var(--ge-border);
++  flex-shrink: 0;
++}
++
++.ge-nav-children a:hover,
++.ge-nav-children a.active { color: var(--ge-primary); }
++.ge-nav-children a.active .dot,
++.ge-nav-children a:hover .dot { background: var(--ge-primary); }
++.ge-nav-children a.active { background: var(--ge-primary-light); font-weight: 700; }
++
++/* ---------------------------------------------------------------
++   Layout shell
++   --------------------------------------------------------------- */
++.ge-app { min-height: 100vh; display: flex; flex-direction: column; }
++
++.ge-body-wrap {
++  display: flex;
++  flex: 1;
++  padding-top: 68px;
++}
++
++.ge-content {
++  margin-left: 264px;
++  flex: 1;
++  padding: 30px 34px;
++  transition: 0.3s;
++  width: 100%;
++}
++
++.ge-content.ge-full { margin-left: 0; }
++
++@media (max-width: 1199px) {
++  .ge-sidebar { left: -264px; }
++  .ge-sidebar.ge-show { left: 0; }
++  .ge-content { margin-left: 0; }
++}
++
++/* ---------------------------------------------------------------
++   Page header / breadcrumb
++   --------------------------------------------------------------- */
++.ge-page-title {
++  font-size: 26px;
++  font-weight: 700;
++  color: var(--ge-navy);
++  margin-bottom: 2px;
++}
++
++.ge-breadcrumb {
++  font-size: 13.5px;
++  color: var(--ge-text-muted);
++  margin-bottom: 22px;
++}
++
++.ge-breadcrumb a { color: var(--ge-text-muted); }
++.ge-breadcrumb .active { color: var(--ge-primary); font-weight: 600; }
++.ge-breadcrumb .sep { margin: 0 6px; }
++
++/* ---------------------------------------------------------------
++   Cards
++   --------------------------------------------------------------- */
++.ge-card {
++  background: #fff;
++  border-radius: var(--ge-radius);
++  box-shadow: var(--ge-shadow);
++  border: 1px solid var(--ge-border);
++  padding: 26px 28px;
++}
++
++.ge-card-header {
++  display: flex;
++  align-items: flex-start;
++  gap: 14px;
++  margin-bottom: 22px;
++}
++
++.ge-card-icon {
++  width: 46px;
++  height: 46px;
++  border-radius: 12px;
++  background: var(--ge-primary-light);
++  color: var(--ge-primary);
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  font-size: 20px;
++  flex-shrink: 0;
++}
++
++.ge-card-icon.danger { background: var(--ge-danger-bg); color: var(--ge-danger); }
++
++.ge-card-title { font-size: 18px; font-weight: 700; color: var(--ge-navy); margin: 0; }
++.ge-card-subtitle { font-size: 13.5px; color: var(--ge-text-muted); margin: 2px 0 0; }
++
++.ge-card-header-row {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 16px;
++  margin-bottom: 22px;
++}
++
++/* ---------------------------------------------------------------
++   Buttons
++   --------------------------------------------------------------- */
++.ge-btn {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  gap: 8px;
++  font-weight: 600;
++  font-size: 14.5px;
++  padding: 10px 18px;
++  border-radius: 10px;
++  border: 1px solid transparent;
++  cursor: pointer;
++  transition: 0.2s;
++  line-height: 1;
++}
++
++.ge-btn-primary { background: var(--ge-primary); color: #fff; }
++.ge-btn-primary:hover { background: var(--ge-primary-dark); color: #fff; }
++
++.ge-btn-outline {
++  background: #fff;
++  border-color: var(--ge-border);
++  color: var(--ge-navy);
++}
++.ge-btn-outline:hover { border-color: var(--ge-primary); color: var(--ge-primary); }
++
++.ge-btn-outline-primary {
++  background: #fff;
++  border-color: var(--ge-primary);
++  color: var(--ge-primary);
++}
++.ge-btn-outline-primary:hover { background: var(--ge-primary); color: #fff; }
++
++.ge-btn-outline-danger {
++  background: #fff;
++  border-color: #f3c6c6;
++  color: var(--ge-danger);
++}
++.ge-btn-outline-danger:hover { background: var(--ge-danger); border-color: var(--ge-danger); color: #fff; }
++
++.ge-btn-danger { background: var(--ge-danger); color: #fff; }
++.ge-btn-danger:hover { background: #b91c1c; color: #fff; }
++
++.ge-btn-sm { padding: 7px 13px; font-size: 13px; }
++.ge-btn-block { width: 100%; }
++
++/* ---------------------------------------------------------------
++   Forms
++   --------------------------------------------------------------- */
++.ge-label { font-size: 14px; font-weight: 600; color: var(--ge-navy); margin-bottom: 6px; display: block; }
++.ge-required { color: var(--ge-danger); }
++
++.ge-input-group { position: relative; }
++
++.ge-input-group i.ge-input-icon {
++  position: absolute;
++  left: 14px;
++  top: 50%;
++  transform: translateY(-50%);
++  color: var(--ge-text-muted);
++  font-size: 15px;
++  pointer-events: none;
++}
++
++.ge-form-control,
++.ge-input-group input,
++.ge-input-group select,
++.ge-input-group textarea {
++  width: 100%;
++  border: 1px solid var(--ge-border);
++  border-radius: 10px;
++  padding: 11px 14px;
++  font-size: 14.5px;
++  color: var(--ge-text);
++  background: #fff;
++  outline: none;
++  transition: 0.2s;
++}
++
++.ge-input-group input,
++.ge-input-group select { padding-left: 42px; }
++
++.ge-input-group .ge-toggle-visibility {
++  position: absolute;
++  right: 14px;
++  top: 50%;
++  transform: translateY(-50%);
++  color: var(--ge-text-muted);
++  cursor: pointer;
++  font-size: 15px;
++}
++
++.ge-form-control:focus,
++.ge-input-group input:focus,
++.ge-input-group select:focus,
++.ge-input-group textarea:focus {
++  border-color: var(--ge-primary);
++  box-shadow: 0 0 0 3px rgba(47, 107, 241, 0.12);
++}
++
++.ge-form-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
++.ge-form-col { flex: 1 1 260px; }
++
++.ge-checkbox-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; flex-wrap: wrap; gap: 10px; }
++.ge-checkbox-row .form-check { display: flex; align-items: center; gap: 8px; }
++
++.ge-divider {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  color: var(--ge-text-muted);
++  font-size: 13px;
++  margin: 18px 0;
++}
++.ge-divider::before, .ge-divider::after {
++  content: "";
++  flex: 1;
++  height: 1px;
++  background: var(--ge-border);
++}
++
++/* ---------------------------------------------------------------
++   Badges
++   --------------------------------------------------------------- */
++.ge-badge-status {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  font-size: 12.5px;
++  font-weight: 700;
++  padding: 4px 11px;
++  border-radius: 999px;
++}
++.ge-badge-status.success { background: var(--ge-success-bg); color: var(--ge-success); }
++.ge-badge-status.warning { background: var(--ge-warning-bg); color: var(--ge-warning); }
++.ge-badge-status.danger { background: var(--ge-danger-bg); color: var(--ge-danger); }
++.ge-badge-status.muted { background: #f1f3f9; color: var(--ge-text-muted); }
++.ge-badge-status::before {
++  content: "";
++  width: 6px; height: 6px; border-radius: 50%;
++  background: currentColor;
++}
++
++/* ---------------------------------------------------------------
++   Tables
++   --------------------------------------------------------------- */
++.ge-table-wrap { overflow-x: auto; }
++
++.ge-table {
++  width: 100%;
++  border-collapse: separate;
++  border-spacing: 0;
++  font-size: 14px;
++}
++
++.ge-table th {
++  text-align: left;
++  font-size: 12.5px;
++  text-transform: uppercase;
++  letter-spacing: 0.03em;
++  color: var(--ge-text-muted);
++  font-weight: 700;
++  padding: 12px 14px;
++  border-bottom: 1px solid var(--ge-border);
++  white-space: nowrap;
++}
++
++.ge-table td {
++  padding: 14px;
++  border-bottom: 1px solid var(--ge-border);
++  color: var(--ge-text);
++  vertical-align: middle;
++}
++
++.ge-table tr:last-child td { border-bottom: none; }
++.ge-table tr:hover td { background: #fafbff; }
++
++.ge-table-actions { display: flex; gap: 8px; flex-wrap: wrap; }
++
++/* ---------------------------------------------------------------
++   Login / register
++   --------------------------------------------------------------- */
++.ge-auth-page {
++  min-height: 100vh;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  position: relative;
++  overflow: hidden;
++  background: linear-gradient(180deg, #f7faff 0%, #eef3ff 100%);
++  padding: 40px 20px;
++}
++
++.ge-auth-blob {
++  position: absolute;
++  border-radius: 50%;
++  opacity: 0.9;
++  z-index: 0;
++}
++.ge-auth-blob.b1 { width: 420px; height: 420px; background: linear-gradient(135deg, #3b6ff0, #6f9bff); left: -160px; bottom: -180px; }
++.ge-auth-blob.b2 { width: 300px; height: 300px; background: linear-gradient(135deg, #e7edff, #d7e2ff); right: -120px; top: -140px; }
++
++.ge-auth-card {
++  position: relative;
++  z-index: 1;
++  width: 100%;
++  max-width: 460px;
++  background: #fff;
++  border-radius: 20px;
++  box-shadow: 0 20px 60px rgba(15, 28, 63, 0.12);
++  padding: 40px 40px 34px;
++}
++
++.ge-auth-logo {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: 10px;
++  font-size: 26px;
++  font-weight: 800;
++  color: var(--ge-navy);
++  margin-bottom: 28px;
++}
++
++.ge-auth-icon-circle {
++  width: 74px;
++  height: 74px;
++  border-radius: 50%;
++  background: var(--ge-primary-light);
++  color: var(--ge-primary);
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  font-size: 30px;
++  margin: 0 auto 18px;
++}
++
++.ge-auth-title { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 6px; }
++.ge-auth-subtitle { text-align: center; color: var(--ge-text-muted); font-size: 14px; margin-bottom: 26px; line-height: 1.5; }
++
++/* ---------------------------------------------------------------
++   Footer
++   --------------------------------------------------------------- */
++.ge-footer {
++  text-align: center;
++  font-size: 13.5px;
++  color: var(--ge-text-muted);
++  padding: 22px 20px;
++  border-top: 1px solid var(--ge-border);
++  background: #fff;
++}
++.ge-footer strong { color: var(--ge-navy); }
++
++/* ---------------------------------------------------------------
++   To-do list
++   --------------------------------------------------------------- */
++.ge-todo-item {
++  display: flex;
++  align-items: center;
++  gap: 16px;
++  padding: 16px 18px;
++  border-radius: 12px;
++  border: 1px solid var(--ge-border);
++  background: var(--ge-primary-light);
++  margin-bottom: 12px;
++}
++
++.ge-todo-icon {
++  width: 42px;
++  height: 42px;
++  border-radius: 50%;
++  background: #fff;
++  color: var(--ge-primary);
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  font-size: 18px;
++  flex-shrink: 0;
++}
++
++.ge-todo-item .ge-todo-body { border-left: 3px solid var(--ge-primary); padding-left: 14px; flex: 1; }
++.ge-todo-item h6 { margin: 0 0 4px; font-weight: 700; color: var(--ge-navy); }
++.ge-todo-meta { font-size: 13px; color: var(--ge-text-muted); display: flex; align-items: center; gap: 6px; }
++
++/* ---------------------------------------------------------------
++   FullCalendar overrides to match the design system
++   --------------------------------------------------------------- */
++.fc { --fc-border-color: var(--ge-border); --fc-today-bg-color: #f6f9ff; font-family: "Inter", sans-serif; }
++.fc .fc-toolbar-title { font-size: 19px; font-weight: 700; color: var(--ge-navy); }
++.fc .fc-button {
++  background: #fff !important;
++  border: 1px solid var(--ge-border) !important;
++  color: var(--ge-navy) !important;
++  box-shadow: none !important;
++  border-radius: 10px !important;
++  text-transform: none !important;
++  font-weight: 600 !important;
++}
++.fc .fc-button:hover { background: var(--ge-primary-light) !important; color: var(--ge-primary) !important; }
++.fc .fc-button-primary:not(:disabled).fc-button-active { background: var(--ge-primary) !important; color: #fff !important; border-color: var(--ge-primary) !important; }
++.fc-daygrid-event { border: none !important; background: transparent !important; }
++.fc .ge-event-card {
++  border-radius: 10px;
++  padding: 6px 8px;
++  margin: 3px 2px;
++  background: #fff;
++  border: 1px solid var(--ge-border);
++  box-shadow: var(--ge-shadow-sm);
++  font-size: 12px;
++}
++.fc .ge-event-card .ge-event-title { font-weight: 700; color: var(--ge-navy); font-size: 12.5px; margin-bottom: 2px; }
++.fc .ge-event-card .ge-event-time { color: var(--ge-text-muted); font-size: 11.5px; display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
++.fc .ge-event-card .ge-event-meta { font-size: 11px; color: var(--ge-text-muted); margin-top: 3px; }
++.fc .ge-event-card button { border: none; border-radius: 6px; font-size: 11px; padding: 3px 8px; margin-top: 5px; background: var(--ge-success); color: #fff; }
++
++/* ---------------------------------------------------------------
++   Misc
++   --------------------------------------------------------------- */
++.dialog-container {
++  width: 350px;
++  margin: auto;
++}
++
++.ge-alert-info {
++  background: var(--ge-primary-light);
++  color: var(--ge-primary-dark);
++  border: 1px solid #d9e6ff;
++  border-radius: var(--ge-radius-sm);
++  padding: 16px 18px;
++}
+-- 
+2.43.0
+
