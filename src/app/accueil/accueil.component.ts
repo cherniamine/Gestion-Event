@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 import { AlertService } from '../services/alert.service';
 import { Location } from '@angular/common';
 import { Subscription } from 'rxjs';
-import { NotificationService } from '../services/notification.service'; 
+import { NotificationService } from '../services/notification.service';
+import { ShellComponent } from '../shell/shell.component';
 @Component({
   selector: 'app-accueil',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink,ShellComponent],
   templateUrl: './accueil.component.html',
   styleUrl: './accueil.component.css'
 })

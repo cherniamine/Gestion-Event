@@ -1,0 +1,93 @@
+<div class="ge-app">
+  <header class="ge-topbar">
+    <i class="bi bi-list ge-toggle-btn d-none d-xl-inline" (click)="toggleSidebar()"></i>
+    <a routerLink="/calendrier-j" class="ge-logo">
+      <span class="ge-logo-icon"><i class="bi bi-calendar2-check"></i></span>
+      Gestion <span class="accent">Event</span>
+    </a>
+
+    <div class="ge-search d-none d-md-block">
+      <input type="text" placeholder="Rechercher...">
+      <i class="bi bi-search"></i>
+    </div>
+
+    <div class="ge-topbar-actions">
+      <div class="ge-icon-btn" data-bs-toggle="dropdown">
+        <i class="bi bi-bell"></i>
+        <span class="ge-badge">{{ notifications.length }}</span>
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end notifications">
+        @for (notification of notifications; track $index) {
+          <li><a class="dropdown-item notification-item"><span>{{ notification }}</span></a></li>
+        } @empty {
+          <li><span class="dropdown-item-text small text-muted">Aucune notification</span></li>
+        }
+      </ul>
+
+      <div class="ge-logout" (click)="redirectToConnexion()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="d-none d-sm-inline">Déconnexion</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="ge-body-wrap">
+    <aside class="ge-sidebar" [class.ge-hidden]="isSidebarHidden">
+      <div class="ge-nav-heading">Tableau de bord</div>
+      <ul class="ge-nav-list">
+        <li>
+          <a class="ge-nav-link" data-bs-toggle="collapse" href="#calendrierNav" aria-expanded="true">
+            <i class="bi bi-calendar3 ge-nav-icon"></i><span>Calendrier</span>
+            <i class="bi bi-chevron-down ge-chevron"></i>
+          </a>
+          <ul id="calendrierNav" class="ge-nav-children collapse show">
+            <li><a routerLink="/calendrier-m" routerLinkActive="active"><span class="dot"></span>Vue Mensuelle</a></li>
+            <li><a routerLink="/calendrier-j" routerLinkActive="active"><span class="dot"></span>To Do liste</a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="ge-nav-heading">Événements</div>
+      <ul class="ge-nav-list">
+        <li>
+          <a class="ge-nav-link" data-bs-toggle="collapse" href="#eventsNav" aria-expanded="true">
+            <i class="bi bi-journal-text ge-nav-icon"></i><span>Événements</span>
+            <i class="bi bi-chevron-down ge-chevron"></i>
+          </a>
+          <ul id="eventsNav" class="ge-nav-children collapse show">
+            <li><a routerLink="/list-events" routerLinkActive="active"><span class="dot"></span>Liste des événements</a></li>
+            <li><a routerLink="/create-event" routerLinkActive="active"><span class="dot"></span>Création d'un événement</a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="ge-nav-heading">Utilisateur</div>
+      <ul class="ge-nav-list">
+        <li>
+          <a class="ge-nav-link" routerLink="/profile" routerLinkActive="active">
+            <i class="bi bi-person ge-nav-icon"></i><span>Profil</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="ge-content" [class.ge-full]="isSidebarHidden">
+      <div class="ge-page-title">{{ pageTitle }}</div>
+      <nav class="ge-breadcrumb" *ngIf="breadcrumbs?.length">
+        @for (crumb of breadcrumbs; track $index) {
+          @if (!$last) {
+            <span>{{ crumb.label }}</span><span class="sep">/</span>
+          } @else {
+            <span class="active">{{ crumb.label }}</span>
+          }
+        }
+      </nav>
+
+      <ng-content></ng-content>
+    </main>
+  </div>
+
+  <footer class="ge-footer">
+    &copy; Copyright <strong>SMI Société Le Monde Informatique</strong>. Tous droits réservés.
+  </footer>
+</div>

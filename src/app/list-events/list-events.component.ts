@@ -4,10 +4,11 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../confirmation-dialog/confirmation-dialog.component';
+import { ShellComponent } from '../shell/shell.component';
 @Component({
   selector: 'app-list-events',
   standalone: true,
-  imports: [RouterLink,CommonModule,RouterLink,ConfirmationDialogComponent],
+  imports: [RouterLink,CommonModule,ConfirmationDialogComponent,ShellComponent],
   templateUrl: './list-events.component.html',
   styleUrl: './list-events.component.css'
 })

@@ -1,185 +1,102 @@
-<header id="header" class="header fixed-top d-flex align-items-center">
-    <!-- Logo -->
-    <div class="d-flex align-items-center justify-content-between">
-        <a class="logo d-flex align-items-center">
-            <img src="assets\png\gest.png">
-            <span class="d-none d-lg-block">Gestion Event</span>
-        </a>
-        <i class="bi bi-list toggle-sidebar-btn" (click)="toggleSidebar()"></i>
-    </div><!-- End Logo -->
-    <!-- Search Bar -->
-    <div class="search-bar">
-        <form class="search-form d-flex align-items-center" method="POST" action="">
-            <input type="text" name="query" placeholder="Search" title="Enter search keyword">
-            <button type="submit" title="Search"><i class="bi bi-search"></i></button>
-        </form>
-    </div><!-- End Search Bar -->
-    <!-- Navigation Icons -->
-  <nav class="header-nav ms-auto">
-    <ul class="d-flex align-items-center">
-        <!-- Search Bar Toggle Icon -->
-        <li class="nav-item d-block d-lg-none">
-            <a class="nav-link nav-icon search-bar-toggle" href="#">
-                <i class="bi bi-search"></i>
-            </a>
-        </li><!-- End Search Icon-->
-      
-            <!-- Notification Icon Dropdown -->
-<nav class="nav-item dropdown">
-  <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
-      <i class="bi bi-bell"></i>
-      <span class="badge bg-primary badge-number">{{ notifications.length }}</span> <!-- Nombre de notifications -->
-  </a><!-- End Notification Icon -->
-  <!-- Notification Dropdown Menu -->
-  <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
-      
-      @for (notification of notifications; track $index) {
-          <li >
-              <a class="dropdown-item notification-item" >
-                  <div class="notification-content">
-                      <!--span class="notification-text">{{ notification }}</span-->
-                      <span class="notification-text"> {{notification}} </span>
-                  </div>
-              </a>
-          </li>
-      }
- 
-  </ul><!-- End Notification Dropdown Menu -->
-</nav><!-- End Notification Nav -->
-        <!-- Sign Out -->
-        <li class="nav-item">
-            <a class="nav-link" href="javascript:;" (click)="redirectToConnexion()">
-                <i class="bi bi-box-arrow-right"></i>
-                <span> Deconnexion  <br></span>
-            </a>
-        </li><!-- End Sign Out -->
-    </ul><!-- End Profile Dropdown Items -->
-  </nav><!-- End Navigation Icons -->
-  
-  </header><!-- End Header -->
-  
-  <!-- Sidebar -->
-  <aside id="sidebar" class="sidebar" *ngIf="!isSidebarHidden">
-    <ul class="sidebar-nav" id="sidebar-nav">
-      <li class="nav-item">
-        <a class="nav-link " data-bs-target="#tables-nav" data-bs-toggle="collapse" href="/">
-          <i class="bi bi-layout-text-window-reverse"></i><span>Calendrier</span><i class="bi bi-chevron-down ms-auto"></i>
-        </a>
-        <ul id="tables-nav" class="nav-content collapse show" data-bs-parent="#sidebar-nav">
-          <li>
-            <a routerLink="/calendrier-m" href="javascript:;">
-              <i class="bi bi-circle"></i><span>Vue Mensuelle</span>
-            </a>
-          </li>
-          <li>
-            <a routerLink="/calendrier-j" href="javascript:;">
-              <i class="bi bi-circle"></i><span>To Do liste</span>
-            </a>
-          </li>
-        </ul>
-      </li><!-- End Tables Nav -->
-      <li class="nav-item">
-        <a class="nav-link collapsed" data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
-          <i class="bi bi-journal-text"></i><span>Événements</span><i class="bi bi-chevron-down ms-auto"></i>
-        </a>
-        <ul id="forms-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
-          <li>
-            <a routerLink="/list-events" href="javascript:;">
-              <i class="bi bi-circle"></i><span>Liste des Événements</span>
-            </a>
-          </li>
-          <li>
-            <a  routerLink="/create-event" href="javascript:;">
-              <i class="bi bi-circle"></i><span>Création d'un Événement</span>
-            </a>
-          </li>
-        </ul><!-- End Forms Nav -->
-      </li><!-- End Sidebar Nav -->
-      <li class="nav-heading">Utilisateur</li>
-  
-      <li class="nav-item">
-        <a class="nav-link collapsed" href="javascript:;" routerLink="/profile">
-          <i class="bi bi-person"></i>
-          <span>Profile</span>
-        </a>
-      </li><!-- End Profile Page Nav -->
-    </ul>
-  </aside><!-- End Sidebar -->
-  
-  
-  
+<app-shell pageTitle="Profil" [breadcrumbs]="[{label:'Utilisateur'},{label:'Paramètres du compte'}]">
 
-    <!-- ======= Main Content ======= -->
-    <main>
-        <div  class="main"   [class]="isSidebarHidden?'expanded':''">
-            <!-- Page Title -->
-            <div class="pagetitle">
-                <h1>Profile</h1>
-                <nav>
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item">Utilisateur</li>
-                        <li class="breadcrumb-item active">Paramètres du Compte</li>
-                    </ol>
-                </nav>
-            </div><!-- End Page Title -->
-<main class="container">
-    <!-- Options de modification du compte -->
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Modification des paramètres du compte</h5>
-                    <form id="updateUserForm" #editForm="ngForm" (ngSubmit)="miseAjourUtilisateur(editForm)">
-                        <div class="form-group">
-                            <label for="nom">Nom :</label>
-                            <input ngModel type="text" class="form-control" id="nom" name="nom" placeholder="Nom de l'utilisateur">
-                        </div>
-                        <div class="form-group">
-                            <label for="prenom">Prénom :</label>
-                            <input ngModel type="text" class="form-control" id="prenom" name="prenom" placeholder="Prénom de l'utilisateur">
-                        </div>
-                        <div class="form-group mb-3">
-                            <label for="email">Email :</label>
-                            <input ngModel type="email" class="form-control" id="email" name="email" placeholder="email@utilisateur.com">
-                        </div>
-                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
-                    </form>
-                </div>
-            </div>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="ge-card h-100">
+        <div class="ge-card-header">
+          <div class="ge-card-icon"><i class="bi bi-person"></i></div>
+          <div>
+            <h5 class="ge-card-title">Modification des paramètres du compte</h5>
+            <p class="ge-card-subtitle">Mettez à jour vos informations personnelles.</p>
+          </div>
         </div>
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Modification du mot de passe</h5>
-                    <form id="updatePasswordForm" #editPwd="ngForm" (submit)="newPassword(editPwd)">
-                        <div class="form-group">
-                            <label for="ancienMotDePasse">Ancien mot de passe :</label>
-                            <input ngModel required type="password" class="form-control" id="ancienMotDePasse" name="oldPass" placeholder="Ancien mot de passe">
-                        </div>
-                        <div class="form-group mb-3">
-                            <label for="nouveauMotDePasse">Nouveau mot de passe :</label>
-                            <input ngModel required type="password" class="form-control" id="nouveauMotDePasse" name="newPass" placeholder="Nouveau mot de passe">
-                        </div>
-                        <button [disabled]="editPwd.invalid" type="submit" class="btn btn-primary">Modifier le mot de passe</button>
-                    </form>
-                </div>
+        <form id="updateUserForm" #editForm="ngForm" (ngSubmit)="miseAjourUtilisateur(editForm)">
+          <div class="mb-3">
+            <label for="nom" class="ge-label">Nom :</label>
+            <div class="ge-input-group">
+              <i class="bi bi-person ge-input-icon"></i>
+              <input ngModel type="text" class="ge-form-control" id="nom" name="nom" placeholder="Nom de l'utilisateur">
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Suppression du compte</h5>
-                    <form #deleteForm="ngForm" (ngSubmit)="deleteUser(deleteForm)">
-                        <p>Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.</p>
-                        <button type="submit" class="btn btn-danger">Supprimer le compte</button>
-                    </form>
-                </div>
+          </div>
+          <div class="mb-3">
+            <label for="prenom" class="ge-label">Prénom :</label>
+            <div class="ge-input-group">
+              <i class="bi bi-person ge-input-icon"></i>
+              <input ngModel type="text" class="ge-form-control" id="prenom" name="prenom" placeholder="Prénom de l'utilisateur">
             </div>
-        </div>
+          </div>
+          <div class="mb-3">
+            <label for="email" class="ge-label">Email :</label>
+            <div class="ge-input-group">
+              <i class="bi bi-envelope ge-input-icon"></i>
+              <input ngModel type="email" class="ge-form-control" id="email" name="email" placeholder="email@utilisateur.com">
+            </div>
+          </div>
+          <button type="submit" class="ge-btn ge-btn-primary ge-btn-block">
+            <i class="bi bi-save"></i> Enregistrer les modifications
+          </button>
+        </form>
+      </div>
     </div>
-</main>
-<footer id="footer" class="footer"class="footer fixed-bottom">
-    <div class="copyright">
-        &copy; Copyright <strong><span>SMI(Société Le Monde Informatique)</span></strong>. Tous droits réservés
+
+    <div class="col-lg-4">
+      <div class="ge-card h-100">
+        <div class="ge-card-header">
+          <div class="ge-card-icon"><i class="bi bi-lock"></i></div>
+          <div>
+            <h5 class="ge-card-title">Modification du mot de passe</h5>
+            <p class="ge-card-subtitle">Changez votre mot de passe pour sécuriser votre compte.</p>
+          </div>
+        </div>
+        <form id="updatePasswordForm" #editPwd="ngForm" (submit)="newPassword(editPwd)">
+          <div class="mb-3">
+            <label for="ancienMotDePasse" class="ge-label">Ancien mot de passe :</label>
+            <div class="ge-input-group">
+              <i class="bi bi-lock ge-input-icon"></i>
+              <input ngModel required type="password" class="ge-form-control" id="ancienMotDePasse" name="oldPass" placeholder="Ancien mot de passe">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="nouveauMotDePasse" class="ge-label">Nouveau mot de passe :</label>
+            <div class="ge-input-group">
+              <i class="bi bi-lock ge-input-icon"></i>
+              <input ngModel required type="password" class="ge-form-control" id="nouveauMotDePasse" name="newPass" placeholder="Nouveau mot de passe">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="confirmMotDePasse" class="ge-label">Confirmer le nouveau mot de passe :</label>
+            <div class="ge-input-group">
+              <i class="bi bi-lock ge-input-icon"></i>
+              <input ngModel required type="password" class="ge-form-control" id="confirmMotDePasse" name="confirmPass" placeholder="Confirmer le nouveau mot de passe">
+            </div>
+          </div>
+          <button [disabled]="editPwd.invalid" type="submit" class="ge-btn ge-btn-primary ge-btn-block">
+            <i class="bi bi-key"></i> Modifier le mot de passe
+          </button>
+        </form>
+      </div>
     </div>
-</footer>
+
+    <div class="col-lg-4">
+      <div class="ge-card h-100">
+        <div class="ge-card-header">
+          <div class="ge-card-icon danger"><i class="bi bi-trash"></i></div>
+          <div>
+            <h5 class="ge-card-title">Suppression du compte</h5>
+            <p class="ge-card-subtitle">Cette action est définitive et entraîne la suppression irréversible de toutes vos données.</p>
+          </div>
+        </div>
+        <form #deleteForm="ngForm" (ngSubmit)="deleteUser(deleteForm)">
+          <div class="ge-alert-info mb-3" style="background: var(--ge-danger-bg); color: var(--ge-danger); border-color: #f3c6c6;">
+            <strong>Êtes-vous sûr de vouloir supprimer votre compte ?</strong>
+            <div class="small mt-1">Cette action est irréversible.</div>
+          </div>
+          <button type="submit" class="ge-btn ge-btn-danger ge-btn-block">
+            <i class="bi bi-trash"></i> Supprimer le compte
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</app-shell>

@@ -3,11 +3,12 @@ import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { EventService } from '../services/event.service';
 import { CommonModule, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { ShellComponent } from '../shell/shell.component';
 
 @Component({
   selector: 'app-create-event',
   standalone: true,
-  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink],
+  imports: [ReactiveFormsModule,FormsModule,CommonModule,RouterLink,ShellComponent],
   templateUrl: './create-event.component.html',
   styleUrl: './create-event.component.css'
 })
@@ -81,6 +82,10 @@ updateNotificationIndices() {
   isSidebarHidden: boolean = false;
   toggleSidebar() {
     this.isSidebarHidden = !this.isSidebarHidden;
+  }
+
+  cancel() {
+    this.location.back();
   }
 
 }

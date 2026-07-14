@@ -1,8 +1,9 @@
 
-<h2 mat-dialog-title>Confirmation</h2>
-<mat-dialog-content>{{ data }}</mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close class="btn btn-warning">Annuler</button>
-  &nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<!-- Ajoute un espace -->
-  <button mat-button [mat-dialog-close]="true" class="btn btn-danger">Confirmer</button>
+<h2 mat-dialog-title style="font-weight:700; color: var(--ge-navy);">
+  <i class="bi bi-exclamation-triangle" style="color: var(--ge-danger); margin-right:8px;"></i>Confirmation
+</h2>
+<mat-dialog-content style="color: var(--ge-text);">{{ data }}</mat-dialog-content>
+<mat-dialog-actions align="end" style="gap:10px;">
+  <button mat-button mat-dialog-close class="ge-btn ge-btn-outline">Annuler</button>
+  <button mat-button [mat-dialog-close]="true" class="ge-btn ge-btn-danger">Confirmer</button>
 </mat-dialog-actions>

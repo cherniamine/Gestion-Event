@@ -1,57 +1,60 @@
-<main>
-    <div class="container">
-      <section class="section register min-vh-100 d-flex flex-column align-items-center justify-content-center py-4">
-        <div class="container">
-          <div class="row justify-content-center">
-            <div class="col-lg-4 col-md-6 d-flex flex-column align-items-center justify-content-center">
-              <div class="d-flex justify-content-center py-4">
-                <a href="index.html" class="logo d-flex align-items-center w-auto">
-                  <img src="assets\png\gest.png" alt="">
-                  <span class="d-none d-lg-block">Gestion Event</span>
-                </a>
-              </div><!-- End Logo -->
-              <div class="card mb-3">
-                <div class="card-body">
-                  <div class="pt-4 pb-2">
-                    <h5 class="card-title text-center pb-0 fs-4">Connectez-vous à votre compte</h5>
-                    <p class="text-center small">Entrez votre email et mot de passe <br>pour vous connecter !</p>
-    <!-- Formulaire de connexion -->
-    <form #form="ngForm" class="row g-3 needs-validation" (ngSubmit)="getConnexion(form)">
-        <div class="col-12">
-            <label for="email" class="form-label">Email :</label>
-            <input ngModel type="email" class="form-control" id="email" name="email" required>
-            <div class="invalid-feedback">
-                Veuillez saisir une adresse e-mail valide.
-            </div>
+<div class="ge-auth-page">
+  <div class="ge-auth-blob b1"></div>
+  <div class="ge-auth-blob b2"></div>
+
+  <div class="ge-auth-card">
+    <div class="ge-auth-logo">
+      <i class="bi bi-calendar2-check-fill" style="color: var(--ge-navy);"></i>
+      Gestion <span class="accent">Event</span>
+    </div>
+
+    <div class="ge-auth-icon-circle">
+      <i class="bi bi-calendar2-check"></i>
+    </div>
+    <h1 class="ge-auth-title">Bienvenue !</h1>
+    <p class="ge-auth-subtitle">Connectez-vous à votre compte pour continuer<br>à gérer vos événements.</p>
+
+    <form #form="ngForm" class="needs-validation" (ngSubmit)="getConnexion(form)" novalidate>
+      <div class="mb-3">
+        <label for="email" class="ge-label">Email</label>
+        <div class="ge-input-group">
+          <i class="bi bi-envelope ge-input-icon"></i>
+          <input ngModel type="email" class="ge-form-control" id="email" name="email" placeholder="Entrez votre email" required>
         </div>
-        
-        <div class="col-12">
-            <label for="motDePasse" class="form-label">Mot de passe :</label>
-            <input ngModel type="password" class="form-control" id="motDePasse" name="mdp" required>
-            <div class="invalid-feedback">
-                Veuillez saisir un mot de passe valide.
-            </div>
+      </div>
+
+      <div class="mb-2">
+        <label for="motDePasse" class="ge-label">Mot de passe</label>
+        <div class="ge-input-group">
+          <i class="bi bi-lock ge-input-icon"></i>
+          <input #pwdInput ngModel [type]="showPwd ? 'text' : 'password'" class="ge-form-control" id="motDePasse" name="mdp" placeholder="Entrez votre mot de passe" required>
+          <i class="bi ge-toggle-visibility" [ngClass]="showPwd ? 'bi-eye-slash' : 'bi-eye'" (click)="showPwd = !showPwd"></i>
         </div>
-    
-        @if (error) {
-            <div class="alert text-danger text-center" role="alert">
-                Email ou Mot De Passe Invalide !
-              </div>
-        }
-        <div class="col-12">
-            <button class="btn btn-primary w-100" type="submit">Se Connecter</button>
-          </div>
-          <div class="col-12">
-          <p  class="small mb-0">
-            Vous n'avez pas de compte ?<a  routerLink="/inscription" href="javascript:;" > Pour créer votre compte, cliquez ici</a></p>
+      </div>
+
+      <div class="ge-checkbox-row mb-3 mt-3">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" ngModel>
+          <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
         </div>
+        <a href="javascript:;">Mot de passe oublié ?</a>
+      </div>
+
+      @if (error) {
+        <div class="ge-badge-status danger mb-3" style="display:flex; width:100%; justify-content:center; padding:10px;">
+          Email ou mot de passe invalide !
+        </div>
+      }
+
+      <button class="ge-btn ge-btn-primary ge-btn-block" type="submit">
+        <i class="bi bi-box-arrow-in-right"></i> Se Connecter
+      </button>
+
+      <div class="ge-divider">ou</div>
+
+      <p class="text-center small mb-0">
+        Vous n'avez pas de compte ? <a routerLink="/inscription">Créer votre compte</a>
+      </p>
     </form>
+  </div>
 </div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-</div>
-</main>
