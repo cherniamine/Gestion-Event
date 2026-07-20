@@ -1,4 +1,4 @@
-# 📅 Gestion Événements — Suivi & Alertes pour Titres/Contrats Bancaires
+# 📅 Gestion Événements — Suivi & Alertes 
 
 [![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://www.java.com)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot)](https://spring.io/projects/spring-boot)
@@ -56,26 +56,43 @@ L'application permet de créer, planifier et suivre des événements dans un cal
 
 ## 🏗️ Architecture
 
-Application **client-serveur classique**, avec un backend Spring Boot exposant une API REST consommée par un frontend Angular.
-
+Application **client-serveur classique**, avec un backend Spring Boot exposant une API REST consommée par un frontend Angular, connecté à une base de données relationnelle et à un service SMTP pour les notifications.
+ 
+```mermaid
+flowchart LR
+    subgraph Client["🖥️ Client"]
+        FE["Frontend Angular<br/><i>gestion-event-angular</i>"]
+    end
+ 
+    subgraph Server["⚙️ Backend — Spring Boot"]
+        direction TB
+        CTRL["Controllers<br/>Evenement · Calendrier · Alerte · Utilisateur"]
+        SVC["Services<br/>Logique métier"]
+        REPO["Repositories<br/>Spring Data JPA"]
+        CTRL --> SVC --> REPO
+    end
+ 
+    subgraph Infra["🗄️ Infrastructure"]
+        direction TB
+        DB[("MySQL / MariaDB")]
+        SMTP["Serveur SMTP<br/>(alertes e-mail)"]
+    end
+ 
+    FE <-->|"REST / JSON"| CTRL
+    REPO <--> DB
+    SVC -->|"envoi automatique"| SMTP
+ 
+    classDef client fill:#DD0031,color:#fff,stroke:#a80025,stroke-width:1px
+    classDef server fill:#6DB33F,color:#fff,stroke:#4b7d2b,stroke-width:1px
+    classDef infra fill:#4479A1,color:#fff,stroke:#2d566b,stroke-width:1px
+ 
+    class FE client
+    class CTRL,SVC,REPO server
+    class DB,SMTP infra
 ```
-┌───────────────────────┐        REST/JSON        ┌───────────────────────────┐
-│    Frontend Angular     │ ───────────────────────► │    Backend Spring Boot      │
-│  (gestion-event-angular) │ ◄─────────────────────── │    (GestionLocataire)        │
-└───────────────────────┘                          └─────────────┬─────────────┘
-                                                                   │
-                                                        ┌──────────▼──────────┐
-                                                        │   MySQL / MariaDB    │
-                                                        └──────────────────────┘
-                                                                   │
-                                                        ┌──────────▼──────────┐
-                                                        │  SMTP (alertes mail) │
-                                                        └──────────────────────┘
-```
-
+ 
 Le backend suit une architecture en couches classique : `Controller → Service → Repository → Entity` (Spring Data JPA).
-
----
+ 
 
 ## 🛠️ Stack technique
 
