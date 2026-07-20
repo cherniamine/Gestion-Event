@@ -1,0 +1,46 @@
+### === Java / Spring Boot (GestionLocataire) === ###
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+
+# ⚠️ Fichier contenant des secrets (DB, SMTP) — NE JAMAIS committer
+**/application.properties
+!**/application.properties.example
+
+### IDE ###
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+### Logs ###
+*.log
+
+### Secrets / env ###
+.env
+*.p12
+*.jks
+*.pem
+
+### === Angular / Node (gestion-event-angular) === ###
+node_modules/
+dist/
+.angular/
+tmp/
+out-tsc/
+bazel-out/
+
+npm-debug.log
+yarn-error.log
+
+### === OS / Divers === ###
+.DS_Store
+Thumbs.db
+*.swp
